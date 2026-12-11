@@ -70,7 +70,7 @@ Bu ataylab qilingan: aks holda öquvçilarning javoblari yöqolib ketişi mumkin
 
 | Nima | Qanday |
 |---|---|
-| Jumboq | Har kuni 08:00 da oçiladi, ertasi kuni 08:00 da yopiladi. Bitta uriniş. |
+| Jumboq | Har kuni 08:00 dan 22:00 gaça oçiq. Oçgandan keyin javob uçun 3 daqiqa (shaxsiy taymer). Bitta uriniş. Ikkala vaqt ham admin panelda özgaradi. |
 | Tögri javob | +10 ball |
 | «Oltin şar» | Kun davomida birinçi tögri topgan 50 kişiga +5 ball (sonini adminda özgartiriş mumkin) |
 | Seriya | Ketma-ket 5 kun topsa +5 ball |

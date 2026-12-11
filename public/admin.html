@@ -120,6 +120,8 @@ function tUmumiy() {
   <div class="card"><h2>Qoidalar</h2><div class="two">
     <div><label for="th">Yulduz yonişi uçun kunlik tögri javoblar soni</label><input type="number" id="th" min="1" value="${c.threshold}"></div>
     <div><label for="gt">«Oltin şar» oladigan birinçi tögri javoblar soni</label><input type="number" id="gt" min="1" value="${c.goldTop}"></div>
+    <div><label for="ch">Jumboq yopiladigan soat (Toşkent vaqti, 08:00 da oçiladi)</label><input type="number" id="ch" min="9" max="24" value="${c.closeHour}"></div>
+    <div><label for="tm">Shaxsiy taymer — jumboqni oçgandan keyin javob uçun daqiqa (0 — taymersiz)</label><input type="number" id="tm" min="0" max="60" value="${c.timerMin}"></div>
   </div><div class="row" style="margin-top:12px"><button class="b" id="sv1">Saqlaş</button></div></div>
   <div class="card"><h2>Boşqaruv</h2>
     <div class="row"><button class="b ${c.paused ? 'gold' : 'ghost'}" id="ps">${c.paused ? 'Jumboqlarni davom ettiriş' : 'Jumboqlarni vaqtinça töxtatiş'}</button>
@@ -128,7 +130,7 @@ function tUmumiy() {
     <h3>Sinov rejimi</h3><p class="muted">Tanlov boşlanişidan oldin saytni sinab köriş uçun kunni qölda tanlang. Sinovdan keyin «Tozalaş» bölimida barça sinov ma'lumotlarini öçiring va sinov rejimini öçiring.</p>
     <div class="row"><select id="td" style="width:200px"><option value="">Öçiq (haqiqiy vaqt)</option>${Array.from({ length: 14 }, (_, i) => `<option value="${i + 1}" ${c.testDay === i + 1 ? 'selected' : ''}>${i + 1}-kun (${12 + i}-dekabr)</option>`).join('')}</select><button class="b" id="sv2">Qöllaş</button></div>
   </div>`;
-  $('#sv1').onclick = () => act('setCfg', { cfg: { threshold: $('#th').value, goldTop: $('#gt').value } }, 'Saqlandi');
+  $('#sv1').onclick = () => act('setCfg', { cfg: { threshold: $('#th').value, goldTop: $('#gt').value, closeHour: $('#ch').value, timerMin: $('#tm').value } }, 'Saqlandi');
   $('#ps').onclick = () => act('setCfg', { cfg: { paused: !c.paused } }, 'Saqlandi');
   $('#fn').onclick = () => { if (c.final || confirmBox('Finalni e\'lon qilasizmi? Javob qabul qiliş töxtaydi.')) act('setCfg', { cfg: { final: !c.final } }, 'Saqlandi'); };
   $('#sv2').onclick = () => act('setCfg', { cfg: { testDay: $('#td').value || null } }, 'Saqlandi');

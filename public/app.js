@@ -22,6 +22,8 @@ const T = {
     welcome: 'Öyinçoğing arçaga osildi!', welcomeCode: 'Kiriş kodingni saqlab qöy — boşqa telefondan kiriş uçun kerak böladi:',
     qT: 'Bugungi jumboq', forCls: (c) => `${c} sinf uçun`, ansL: 'Javobing', ansPh: 'Javobni yoz', send: 'Javobni yuboriş',
     rule: 'Bitta uriniş. Tögri javob ertaga soat 08:00 da oçiladi.', closesIn: 'Jumboq yopilişiga:',
+    openT: (m) => `Jumboqni oçganingdan keyin javob uçun ${m} daqiqa vaqting böladi. Tayyor bölganingda oç.`, openBtn: 'Jumboqni oçiş', openUntil: (h) => `Bugungi jumboq soat ${h} gaça oçiq.`,
+    left: 'Qolgan vaqt:', expired: 'Vaqt tugadi. Ertangi jumboqni boy berma!', dayClosed: (h) => `Bugungi jumboq soat ${h} da yopildi. Ertangi jumboq soat 08:00 da oçiladi.`, lateT: 'Vaqt tugaganidan keyin yuborildi', honest: 'Javobni özing top — halollik ham ball!',
     sent: 'Javobing qabul qilindi', sentNote: 'Natija ertaga soat 08:00 da ma\'lum böladi.', yourAns: 'Javobing:',
     prevT: 'Keçagi jumboq', correct: 'Tögri javob:', right: 'Sen topding! +10 ball', gold: 'Oltin şar! Birinçilardan bölib topding: +15 ball',
     wrong: 'Bu safar topilmadi', noAns: 'Javob bermagansan', solvedIn: (c, n) => `${c} sinfidan ${n} kişi topdi`,
@@ -38,7 +40,7 @@ const T = {
       name: 'Ism va familiyani tögri yoz (faqat harflar).', badname: 'Ismda nomaqbul söz bor.', badwish: 'Tilagingda nomaqbul söz bor. Iltimos, boşqaça yoz.',
       wish: 'Tilak yoz (kamida 3 ta harf).', full: 'Bu sinf töldi. Adminga murojaat qiling.', exists: 'Bu sinfda bu ism allaqaçon bor. Agar bu sen bölsang, pastda kiriş kodingni yoz.',
       code: 'Kod notögri.', final: 'Tanlov yakunlangan.', net: 'Internet bilan muammo. Qayta urinib kör.', cls: 'Sinfingni tanla.', already: 'Bugun javob berib bölgansan.',
-      closed: 'Bu jumboq yopilgan.', paused: 'Jumboqlar vaqtinça töxtatilgan.', empty: 'Javobni yoz.', auth: 'Qayta kiriş kerak.', nodb: 'Sayt hali sozlanmoqda. Birozdan keyin kiring.', server: 'Serverda xatolik. Birozdan keyin urinib kör.',
+      closed: 'Bu jumboq yopilgan.', late: 'Vaqt tugadi — javob qabul qilinmadi.', notopen: 'Avval jumboqni oç.', paused: 'Jumboqlar vaqtinça töxtatilgan.', empty: 'Javobni yoz.', auth: 'Qayta kiriş kerak.', nodb: 'Sayt hali sozlanmoqda. Birozdan keyin kiring.', server: 'Serverda xatolik. Birozdan keyin urinib kör.',
     },
   },
   ru: {
@@ -59,6 +61,8 @@ const T = {
     welcome: 'Твоя игрушка на ёлке!', welcomeCode: 'Сохрани код входа — он нужен, чтобы войти с другого телефона:',
     qT: 'Задание дня', forCls: (c) => `для ${c} класса`, ansL: 'Твой ответ', ansPh: 'Напиши ответ', send: 'Отправить ответ',
     rule: 'Одна попытка. Правильный ответ откроется завтра в 08:00.', closesIn: 'До закрытия:',
+    openT: (m) => `После открытия задания у тебя будет ${m} мин. на ответ. Открывай, когда будешь готов(а).`, openBtn: 'Открыть задание', openUntil: (h) => `Сегодняшнее задание открыто до ${h}.`,
+    left: 'Осталось:', expired: 'Время вышло. Не пропусти завтрашнее задание!', dayClosed: (h) => `Сегодняшнее задание закрылось в ${h}. Следующее откроется завтра в 08:00.`, lateT: 'Отправлено после окончания времени', honest: 'Найди ответ сам(а) — честность тоже в счёт!',
     sent: 'Ответ принят', sentNote: 'Результат станет известен завтра в 08:00.', yourAns: 'Твой ответ:',
     prevT: 'Вчерашнее задание', correct: 'Правильный ответ:', right: 'Верно! +10 баллов', gold: 'Золотой шар! Ты среди первых: +15 баллов',
     wrong: 'В этот раз не получилось', noAns: 'Ты не отвечал(а)', solvedIn: (c, n) => `В ${c} верно ответили: ${n}`,
@@ -75,7 +79,7 @@ const T = {
       name: 'Правильно напиши имя и фамилию (только буквы).', badname: 'В имени недопустимое слово.', badwish: 'В пожелании недопустимое слово. Напиши, пожалуйста, иначе.',
       wish: 'Напиши пожелание (не меньше 3 букв).', full: 'В этом классе больше нет мест. Обратитесь к администратору.', exists: 'В этом классе уже есть такое имя. Если это ты — введи код входа ниже.',
       code: 'Неверный код.', final: 'Конкурс завершён.', net: 'Проблема с интернетом. Попробуй ещё раз.', cls: 'Выбери класс.', already: 'Сегодня ты уже ответил(а).',
-      closed: 'Задание закрыто.', paused: 'Задания временно приостановлены.', empty: 'Напиши ответ.', auth: 'Нужно войти заново.', nodb: 'Сайт ещё настраивается. Зайди чуть позже.', server: 'Ошибка сервера. Попробуй чуть позже.',
+      closed: 'Задание закрыто.', late: 'Время вышло — ответ не принят.', notopen: 'Сначала открой задание.', paused: 'Задания временно приостановлены.', empty: 'Напиши ответ.', auth: 'Нужно войти заново.', nodb: 'Сайт ещё настраивается. Зайди чуть позже.', server: 'Ошибка сервера. Попробуй чуть позже.',
     },
   },
 };
@@ -369,6 +373,7 @@ function countdown(target) {
   const ms = Math.max(0, target - (Date.now() + skew));
   const d = Math.floor(ms / 86400000), h = Math.floor(ms / 3600000) % 24, m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60;
   const p = (n) => String(n).padStart(2, '0');
+  if (!d && !h) return `${p(m)}:${p(s)}`;
   return (d ? `${d} ${t().kun} ` : '') + `${p(h)}:${p(m)}:${p(s)}`;
 }
 const ASTRO = '<svg class="astro" viewBox="0 0 86 86" aria-hidden="true"><circle cx="43" cy="43" r="40" fill="none" stroke="#1f4ea8" stroke-width="3"/><path d="M43 3v80M3 43h80" stroke="#1f4ea8" stroke-width="1.5"/><path d="M43 43 72 14" stroke="#1f4ea8" stroke-width="3" stroke-linecap="round"/><circle cx="43" cy="43" r="22" fill="none" stroke="#1f4ea8" stroke-width="1.5" stroke-dasharray="3 3"/></svg>';
@@ -382,20 +387,29 @@ function vJumboq() {
     h += `<div class="band"><h2>${esc(x.qT)}</h2></div><div class="box center"><p>${esc(x.beforeT)}</p><p class="small" style="margin-top:10px">${esc(x.startsIn)}</p><div class="count" data-cd="${P.opensAt}">${countdown(P.opensAt)}</div></div>`;
   } else if (P.today) {
     const tt = P.today;
+    const hh = (ms) => { const d = new Date(ms + 5 * 3600000); return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };
     h += `<div class="band" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px"><p class="meta" style="margin:0">${esc(x.day(tt.day))} · ${esc(x.dateOf(tt.day))} · <b>${esc(x.forCls(me.cls))}</b></p>${streak}</div>
-      <div class="band"><h2 style="margin-top:6px">${esc(x.qT)}</h2></div>
-      <div class="qcard">${ASTRO}<span class="tag">${esc(tt.cat)}</span><p class="qtext">${esc(tt.q)}</p><p class="qhint">${esc(tt.hint)}</p></div>`;
-    if (P.paused) h += `<div class="box"><p>${esc(x.paused)}</p></div>`;
+      <div class="band"><h2 style="margin-top:6px">${esc(x.qT)}</h2></div>`;
+    const card = (q) => `<div class="qcard">${ASTRO}<span class="tag">${esc(tt.cat)}</span>${q ? `<p class="qtext">${esc(q)}</p>` : ''}<p class="qhint">${esc(tt.hint)}</p></div>`;
+    if (P.paused) h += card(null) + `<div class="box"><p>${esc(x.paused)}</p></div>`;
     else if (tt.answered) {
-      h += `<div class="form"><div class="ok"><b>${esc(x.sent)}</b><br>${esc(x.yourAns)} <b>${esc(tt.my)}</b><br><span class="small" style="color:#9fe9da">${esc(x.sentNote)}</span></div>
-        <p class="small center">${esc(x.closesIn)} <b class="count" style="font-size:16px" data-cd="${P.closesAt}">${countdown(P.closesAt)}</b></p></div>`;
+      h += card(tt.q) + `<div class="form"><div class="ok"><b>${esc(tt.late ? x.lateT : x.sent)}</b><br>${esc(x.yourAns)} <b>${esc(tt.my)}</b><br><span class="small" style="color:#9fe9da">${esc(x.sentNote)}</span></div></div>`;
+    } else if (tt.expired) {
+      h += card(null) + `<div class="box"><p class="res-no">${esc(x.expired)}</p></div>`;
+    } else if (!tt.windowOpen && !tt.opened) {
+      h += card(null) + `<div class="box"><p>${esc(x.dayClosed(hh(tt.answerUntil)))}</p></div>`;
+    } else if (!tt.opened && tt.timerMin) {
+      h += card(null) + `<div class="form"><p style="margin:0">${esc(x.openT(tt.timerMin))}</p><p class="small">${esc(x.honest)}</p>
+        <div id="aerr" class="err" hidden></div><button class="cta" type="button" id="openQ">${esc(x.openBtn)}</button>
+        <p class="small center">${esc(x.openUntil(hh(tt.answerUntil)))}</p></div>`;
     } else {
-      h += `<form class="form" id="ansF" novalidate>
+      h += card(tt.q) + `<form class="form" id="ansF" novalidate>
+        ${tt.deadline ? `<p class="center" style="margin:0">${esc(x.left)} <b class="count" style="font-size:24px;color:var(--gold)" data-cd="${tt.deadline}">${countdown(tt.deadline)}</b></p>` : ''}
         <label class="l" for="an">${esc(x.ansL)}</label>
         <input class="in big" id="an" maxlength="60" autocomplete="off" placeholder="${esc(x.ansPh)}">
         <div id="aerr" class="err" hidden></div>
         <button class="cta" type="submit">${esc(x.send)}</button>
-        <p class="small center">${esc(x.rule)}<br>${esc(x.closesIn)} <b data-cd="${P.closesAt}">${countdown(P.closesAt)}</b></p>
+        <p class="small center">${esc(x.rule)}</p>
       </form>`;
     }
   } else {
@@ -405,6 +419,7 @@ function vJumboq() {
     const pv = P.prev;
     let res;
     if (pv.my == null) res = `<span class="res-no">${esc(x.noAns)}</span>`;
+    else if (pv.late) res = `<span class="res-no">${esc(x.lateT)}</span>`;
     else if (pv.ok && pv.gold) res = `<span class="res-gold">★ ${esc(x.gold)}</span>`;
     else if (pv.ok) res = `<span class="res-ok">✓ ${esc(x.right)}</span>`;
     else res = `<span class="res-no">${esc(x.wrong)}</span>`;
@@ -418,6 +433,12 @@ function vJumboq() {
   return h;
 }
 function bindJumboq() {
+  const ob = $('#openQ');
+  if (ob) ob.addEventListener('click', async () => {
+    ob.disabled = true;
+    try { await api('open', { id: me.id, tok: me.tok }); await loadPuzzle(); render(); setTimeout(() => { const i = $('#an'); if (i) i.focus(); }, 50); }
+    catch (err) { const er = $('#aerr'); er.textContent = errText(err); er.hidden = false; ob.disabled = false; }
+  });
   const f = $('#ansF'); if (!f) return;
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -426,7 +447,7 @@ function bindJumboq() {
     if (!v) { er.textContent = t().err.empty; er.hidden = false; return; }
     const btn = f.querySelector('.cta'); btn.disabled = true;
     try { await api('answer', { id: me.id, tok: me.tok, answer: v }); await loadPuzzle(); await loadState(); render(); }
-    catch (err) { er.textContent = errText(err); er.hidden = false; btn.disabled = false; if (err.message === 'already') { await loadPuzzle(); render(); } }
+    catch (err) { er.textContent = errText(err); er.hidden = false; btn.disabled = false; if (err.message === 'already' || err.message === 'late') { await loadPuzzle(); render(); } }
   });
 }
 

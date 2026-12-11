@@ -1,6 +1,6 @@
 // Yagona API: /api/<amal>
 import { db } from '../lib/db.js';
-import { register, login, state, puzzle, answer, admin, logo, HttpError } from '../lib/core.js';
+import { register, login, state, puzzle, answer, openPuzzle, admin, logo, HttpError } from '../lib/core.js';
 
 async function readBody(req) {
   if (req.body && typeof req.body === 'object') return req.body;
@@ -36,6 +36,7 @@ export default async function handler(req, res) {
       if (action === 'register') out = await register(body);
       else if (action === 'login') out = await login(body);
       else if (action === 'answer') out = await answer(body);
+      else if (action === 'open') out = await openPuzzle(body);
       else if (action === 'admin') out = await admin(body, ip);
       else throw new HttpError(404, 'notfound');
     } else throw new HttpError(405, 'method');
