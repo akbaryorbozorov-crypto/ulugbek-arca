@@ -16,7 +16,7 @@ const T = {
     pts: (p, s) => `${p} ball · ${s} ta jumboq`, noWish: '',
     joinT: 'Arçaga qöşil', joinLead: 'Sinfingni va ismingni tanla, sinf rahbaringdan olgan PIN-kodni yoz. Jumboqlar sinfingga mos keladi.',
     pickL: 'Isming', pickPh: 'Röyxatdan tanla…', joinedMark: '(qöşilgan)', pinL: 'PIN-kod (sinf rahbaring bergan qoğozda)', pinPh: '4 ta raqam', backT: 'Sen allaqaçon qöşilgansan — PIN-kod bilan kir.', enter: 'Kiriş', pickCls: 'Avval sinfingni tanla',
-    pledge: 'Javobni özim topaman: hech kimdan sörmayman va internetdan qidirmayman.', otherDev: 'Boşqa telefondan kiriş uçun: sinfingni, ismingni tanla va PIN-kodingni yoz.',
+    pledge: 'Javobni özim topaman: hech kimdan söramayman va internetdan qidirmayman.', otherDev: 'Boşqa telefondan kiriş uçun: sinfingni, ismingni tanla va PIN-kodingni yoz.',
     nameL: 'Ism va familiya', namePh: 'Masalan, Aziza Karimova', clsL: 'Sinfing', aHint: 'A sinflar — özbekça', bHint: 'B sinflar — на русском', fullS: 'töldi',
     wishL: 'Yangi yil tilaging', wishPh: 'Masalan: Hammaga omad va yaxşi baholar!', wishNote: 'Tilaging arçada hammaga körinadi',
     warn: 'Haqoratli yoki yomon söz bor tilak qabul qilinmaydi.', hang: 'Öyinçoqni osiş',
