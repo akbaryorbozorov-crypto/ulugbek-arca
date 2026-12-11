@@ -15,7 +15,7 @@ const T = {
     cta: 'Bugungi jumboq', ctaJoin: 'Arçaga qöşil', ctaSeen: 'Javob berilgan — natija ertaga',
     pts: (p, s) => `${p} ball · ${s} ta jumboq`, noWish: '',
     joinT: 'Arçaga qöşil', joinLead: 'Sinfingni va ismingni tanla, sinf rahbaringdan olgan PIN-kodni yoz. Jumboqlar sinfingga mos keladi.',
-    pickL: 'Isming', pickPh: 'Röyxatdan tanla…', joinedMark: '(qöşilgan)', pinL: 'PIN-kod (sinf rahbaring bergan qoğozda)', pinPh: '4 ta raqam', backT: 'Sen avval röyxatdan ötgansan — natijalaring saqlangan. PIN-kod bilan kir. PIN-kodni unutgan bölsang, yangi kod uçun adminga murojaat qiling.', enter: 'Kiriş', pickCls: 'Avval sinfingni tanla',
+    pickL: 'Isming', pickPh: 'Röyxatdan tanla…', joinedMark: '(qöşilgan)', pinL: 'PIN-kod (sinf rahbaring bergan qoğozda)', pinPh: '4 ta raqam', backT: 'Sen avval röyxatdan ötgansan — natijalaring saqlangan. PIN-kod bilan kir. PIN-kodni unutgan bölsang, yangi kod uçun adminga murojaat qiling.', helpT: 'PIN-kod bilan muammo bölsa:', enter: 'Kiriş', pickCls: 'Avval sinfingni tanla',
     pledge: 'Javobni özim topaman: hech kimdan söramayman va internetdan qidirmayman.', otherDev: 'Boşqa telefondan kiriş uçun: sinfingni, ismingni tanla va PIN-kodingni yoz.',
     nameL: 'Ism va familiya', namePh: 'Masalan, Aziza Karimova', clsL: 'Sinfing', aHint: 'A sinflar — özbekça', bHint: 'B sinflar — на русском', fullS: 'töldi',
     wishL: 'Yangi yil tilaging', wishPh: 'Masalan: Hammaga omad va yaxşi baholar!', wishNote: 'Tilaging arçada hammaga körinadi',
@@ -57,7 +57,7 @@ const T = {
     cta: 'Задание дня', ctaJoin: 'Повесить игрушку', ctaSeen: 'Ответ отправлен — итог завтра',
     pts: (p, s) => `${p} баллов · решено ${s}`, noWish: '',
     joinT: 'Присоединяйся', joinLead: 'Выбери класс и своё имя, введи PIN-код с листочка от классного руководителя. Задания будут для твоего класса.',
-    pickL: 'Твоё имя', pickPh: 'Выбери из списка…', joinedMark: '(уже на ёлке)', pinL: 'PIN-код (на листочке от классного руководителя)', pinPh: '4 цифры', backT: 'Ты уже регистрировался(ась) — результаты сохранены. Войди с PIN-кодом. Если забыл(а) PIN-код, обратитесь к администратору за новым кодом.', enter: 'Войти', pickCls: 'Сначала выбери класс',
+    pickL: 'Твоё имя', pickPh: 'Выбери из списка…', joinedMark: '(уже на ёлке)', pinL: 'PIN-код (на листочке от классного руководителя)', pinPh: '4 цифры', backT: 'Ты уже регистрировался(ась) — результаты сохранены. Войди с PIN-кодом. Если забыл(а) PIN-код, обратитесь к администратору за новым кодом.', helpT: 'Проблема с PIN-кодом?', enter: 'Войти', pickCls: 'Сначала выбери класс',
     pledge: 'Я найду ответ сам(а): ни у кого не спрошу и не буду искать в интернете.', otherDev: 'Чтобы войти с другого телефона: выбери класс, имя и введи PIN-код.',
     nameL: 'Имя и фамилия', namePh: 'Например, Азиза Каримова', clsL: 'Твой класс', aHint: 'A классы — özbekça', bHint: 'Б классы — на русском', fullS: 'мест нет',
     wishL: 'Новогоднее пожелание', wishPh: 'Например: Всем удачи и хороших оценок!', wishNote: 'Пожелание увидят все на ёлке',
@@ -121,7 +121,11 @@ async function api(a, body, q = {}) {
   }
   return j;
 }
-const errText = (e) => t().err[e.message] || t().err.server;
+const contact = () => (S && S.look && S.look.contact && S.look.contact[L]) || '';
+const errText = (e) => {
+  const m = t().err[e.message] || t().err.server;
+  return (e.message === 'pin' || e.message === 'pinlock') && contact() ? m + ' ' + contact() : m;
+};
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 3200); }
 
 async function loadState() {
@@ -348,6 +352,7 @@ function vJoin() {
     <p id="backT" class="ok" hidden>${esc(t().backT)}</p>
     <div id="jerr" class="err" hidden></div>
     <button class="cta" type="submit" id="jbtn">${esc(t().hang)}</button>
+    ${contact() ? `<p class="small center">${esc(t().helpT)} ${esc(contact())}</p>` : ''}
   </form>`;
 }
 function bindJoin() {
@@ -537,7 +542,7 @@ function vMen() {
     return `<span class="${cls}" title="${esc(x.dateOf(i + 1))}">${i + 1}</span>`;
   }).join('') + '</div>';
   h += `<div class="box"><p class="k">${esc(x.myWish)}</p><p>«${esc(m.wish)}»</p>${m.hidden ? `<p class="small">${esc(x.wishHidden)}</p>` : ''}</div>`;
-  h += `<div class="box"><p class="small" style="margin:0">${esc(x.otherDev)}</p></div>`;
+  h += `<div class="box"><p class="small" style="margin:0">${esc(x.otherDev)}</p>${contact() ? `<p class="small" style="margin-top:6px">${esc(x.helpT)} ${esc(contact())}</p>` : ''}</div>`;
   h += `<div class="band" style="margin-top:16px"><button class="cta ghost" id="out" type="button">${esc(x.logout)}</button><div id="outQ" class="box" hidden style="margin:10px 0 0"><p>${esc(x.logoutQ)}</p><div style="display:flex;gap:8px;margin-top:10px"><button class="cta" id="outY" type="button">${esc(x.yes)}</button><button class="cta ghost" id="outN" type="button">${esc(x.no)}</button></div></div></div>`;
   return h;
 }

@@ -301,12 +301,13 @@ function tLook() {
     <div><label>Sarlavha (uz)</label><input type="text" id="tu" maxlength="60" value="${esc(lk.title.uz)}"></div><div><label>Sarlavha (ru)</label><input type="text" id="tr" maxlength="60" value="${esc(lk.title.ru)}"></div>
     <div><label>Maktab nomi — sertifikatda (uz)</label><input type="text" id="su" maxlength="100" value="${esc(lk.sub.uz)}"></div><div><label>Maktab nomi — sertifikatda (ru)</label><input type="text" id="sr" maxlength="100" value="${esc(lk.sub.ru)}"></div>
     <div><label>E'lon — sahifa tepasida (uz), böş qolsa körinmaydi</label><textarea id="nu" rows="2" maxlength="240">${esc(lk.notice.uz)}</textarea></div><div><label>E'lon (ru)</label><textarea id="nr" rows="2" maxlength="240">${esc(lk.notice.ru)}</textarea></div>
+    <div><label>Murojaat uçun (uz) — PIN muammosida körinadi, masalan: Telegram @username yoki sinf rahbari</label><input type="text" id="mu" maxlength="160" value="${esc(lk.contact.uz)}"></div><div><label>Murojaat uçun (ru)</label><input type="text" id="mr" maxlength="160" value="${esc(lk.contact.ru)}"></div>
   </div><div class="row" style="margin-top:12px"><button class="b" id="sv">Ranglar va yozuvlarni saqlaş</button></div></div>
   <div class="card"><h2>Maktab logosi</h2><p class="muted">PNG (shaffof fonli), JPG yoki SVG. Sayt tepasidagi logo tungi fonda turadi — och rangli variant yuklang. Sertifikatdagi logo oq qoğozda turadi.</p>
     <div class="two"><div><label>Sayt tepasida</label><div class="logo-prev"><img src="${site}" alt=""></div><div class="row" style="margin-top:8px"><input type="file" id="ls" accept="image/png,image/jpeg,image/svg+xml,image/webp">${lk.logoSite ? '<button class="b sm ghost" id="lsr">Asl logoga qaytariş</button>' : ''}</div></div>
     <div><label>Sertifikatda</label><div class="logo-prev w"><img src="${cert}" alt=""></div><div class="row" style="margin-top:8px"><input type="file" id="lc" accept="image/png,image/jpeg,image/svg+xml,image/webp">${lk.logoCert ? '<button class="b sm ghost" id="lcr">Asl logoga qaytariş</button>' : ''}</div></div></div></div>`;
   $('#cdef').onclick = () => { $('#cg').value = '#f0c35a'; $('#ct').value = '#2bb3c0'; $('#cb').value = '#0a1633'; };
-  $('#sv').onclick = () => act('setCfg', { cfg: { look: { gold: $('#cg').value, teal: $('#ct').value, bg: $('#cb').value, title: { uz: $('#tu').value, ru: $('#tr').value }, sub: { uz: $('#su').value, ru: $('#sr').value }, notice: { uz: $('#nu').value, ru: $('#nr').value } } } }, 'Saqlandi');
+  $('#sv').onclick = () => act('setCfg', { cfg: { look: { gold: $('#cg').value, teal: $('#ct').value, bg: $('#cb').value, title: { uz: $('#tu').value, ru: $('#tr').value }, sub: { uz: $('#su').value, ru: $('#sr').value }, notice: { uz: $('#nu').value, ru: $('#nr').value }, contact: { uz: $('#mu').value, ru: $('#mr').value } } } }, 'Saqlandi');
   const up = (inp, slot) => inp.onchange = async () => {
     const f = inp.files[0]; if (!f) return;
     let data;
