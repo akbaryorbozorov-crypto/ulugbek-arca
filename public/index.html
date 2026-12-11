@@ -12,6 +12,7 @@
 <link rel="icon" href="/icon.png">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/style.css">
+<script>try { if (JSON.parse(localStorage.getItem("arca:theme")) === "day") document.documentElement.dataset.theme = "day"; } catch (e) {}</script>
 </head>
 <body>
 <div id="app">
@@ -23,7 +24,7 @@
       <p id="dayline" class="muted"></p>
     </div>
     <div class="topright">
-      <button id="langBtn" class="chip" type="button" aria-label="Til / Язык">RU</button>
+      <div class="row1"><button id="themeBtn" class="chip themeBtn" type="button" aria-label="Kunduzgi rejim"></button><button id="langBtn" class="chip" type="button" aria-label="Til / Язык">RU</button></div>
       <button id="meChip" class="mechip" type="button" hidden></button>
     </div>
   </header>

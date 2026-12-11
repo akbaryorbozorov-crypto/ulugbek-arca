@@ -100,6 +100,17 @@ const store = {
 };
 let me = store.get('me');            // {id, tok, code, cls, name}
 let L = (me && me.cls.endsWith('-B')) ? 'ru' : (store.get('lang') || 'uz');
+let theme = store.get('theme') || 'night';
+const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+function applyTheme() {
+  document.documentElement.dataset.theme = theme;
+  const b = document.getElementById('themeBtn');
+  if (b) { b.innerHTML = theme === 'day' ? MOON : SUN; b.setAttribute('aria-label', theme === 'day' ? (L === 'ru' ? 'Ночной режим' : 'Tungi rejim') : (L === 'ru' ? 'Дневной режим' : 'Kunduzgi rejim')); }
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = theme === 'day' ? '#c6dbee' : '#0a1633';
+  const lg = document.getElementById('logo');
+  if (lg && !(S && S.look && S.look.logoSite)) lg.src = theme === 'day' ? '/logo.png' : '/logo-light.png';
+}
 let S = null;                         // /state javobi
 let P = null;                         // /puzzle javobi
 let slots = null, treeSvg = null;
@@ -146,11 +157,15 @@ function applyLook() {
   const lk = S.look || {};
   const r = document.documentElement.style;
   if (lk.gold) { r.setProperty('--gold', lk.gold); r.setProperty('--gold-d', shade(lk.gold, -0.28)); }
-  if (lk.teal) r.setProperty('--teal', lk.teal);
-  if (lk.bg) { r.setProperty('--bg', lk.bg); r.setProperty('--bg2', shade(lk.bg, -0.35)); r.setProperty('--card', shade(lk.bg, 0.12)); }
+  // Firuza va fon ranglari faqat tungi rejimda admin sozlamasidan olinadi
+  ['--teal', '--bg', '--bg2', '--card'].forEach((k) => r.removeProperty(k));
+  if (theme !== 'day') {
+    if (lk.teal) r.setProperty('--teal', lk.teal);
+    if (lk.bg) { r.setProperty('--bg', lk.bg); r.setProperty('--bg2', shade(lk.bg, -0.35)); r.setProperty('--card', shade(lk.bg, 0.12)); }
+  }
   const title = (lk.title && lk.title[L]) || 'Mirzo Uluğbek arçasi';
   $('#title').textContent = title; document.title = title;
-  $('#logo').src = lk.logoSite ? '/api?a=logo&s=site&v=' + lk.logoSite : '/logo-light.png';
+  $('#logo').src = lk.logoSite ? '/api?a=logo&s=site&v=' + lk.logoSite : (theme === 'day' ? '/logo.png' : '/logo-light.png');
   const n = lk.notice && lk.notice[L];
   $('#notice').hidden = !n; $('#notice').textContent = n || '';
 }
@@ -182,14 +197,14 @@ function skyHtml() {
   const seen = store.get('lit') || [];
   const newLit = litNow.filter((i) => !seen.includes(i));
   if (newLit.length) store.set('lit', litNow);
-  const line = (a, b) => `<line x1="${STAR_PTS[a][0]}" y1="${STAR_PTS[a][1]}" x2="${STAR_PTS[b][0]}" y2="${STAR_PTS[b][1]}" stroke="${st[a].lit && st[b].lit ? 'var(--gold)' : '#3a5487'}" stroke-width="${st[a].lit && st[b].lit ? 1.5 : 1}" ${st[a].lit && st[b].lit ? '' : 'stroke-dasharray="2 4"'}/>`;
+  const line = (a, b) => `<line x1="${STAR_PTS[a][0]}" y1="${STAR_PTS[a][1]}" x2="${STAR_PTS[b][0]}" y2="${STAR_PTS[b][1]}" style="stroke:${st[a].lit && st[b].lit ? 'var(--gold)' : 'var(--dash)'}" stroke-width="${st[a].lit && st[b].lit ? 1.5 : 1}" ${st[a].lit && st[b].lit ? '' : 'stroke-dasharray="2 4"'}/>`;
   const links = [[0, 1], [1, 2], [2, 3], [4, 5], [5, 6], [6, 7], [7, 4], [8, 9], [9, 10], [10, 11], [12, 13], [13, 14]].map(([a, b]) => line(a, b)).join('');
   const dots = st.map((s, i) => {
     const [x, y] = STAR_PTS[i];
-    if (s.lit) return `<g class="star${newLit.includes(i) ? ' flash' : ''}" style="animation-delay:${(-i * 0.4).toFixed(1)}s"><circle cx="${x}" cy="${y}" r="11" fill="#ffe08a" opacity=".22"/><circle cx="${x}" cy="${y}" r="5" fill="#ffe08a"/></g>`;
-    if (s.today) return `<circle class="pulse" cx="${x}" cy="${y}" r="9" fill="none" stroke="var(--teal)" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${x}" cy="${y}" r="3.5" fill="var(--teal)"/>`;
-    if (s.done) return `<circle cx="${x}" cy="${y}" r="3" fill="#56607a"/>`;
-    return `<circle cx="${x}" cy="${y}" r="3" fill="#3a5487"/>`;
+    if (s.lit) return `<g class="star${newLit.includes(i) ? ' flash' : ''}" style="animation-delay:${(-i * 0.4).toFixed(1)}s"><circle cx="${x}" cy="${y}" r="11" style="fill:var(--starc)" opacity=".25"/><circle cx="${x}" cy="${y}" r="5" style="fill:var(--starc)"/></g>`;
+    if (s.today) return `<circle class="pulse" cx="${x}" cy="${y}" r="9" fill="none" style="stroke:var(--teal)" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${x}" cy="${y}" r="3.5" style="fill:var(--teal)"/>`;
+    if (s.done) return `<circle cx="${x}" cy="${y}" r="3" style="fill:var(--dashdone)"/>`;
+    return `<circle cx="${x}" cy="${y}" r="3" style="fill:var(--dash)"/>`;
   }).join('');
   const bg = [[20, 10], [110, 6], [200, 4], [372, 14], [290, 104], [12, 96], [370, 92], [160, 110], [240, 50], [100, 50], [330, 70], [60, 104], [250, 8]].map(([x, y], i) => `<circle class="tw" style="animation-delay:${(-i * 0.7).toFixed(1)}s" cx="${x}" cy="${y}" r="1.1" fill="#fff"/>`).join('');
   const lit = st.filter((s) => s.lit).length;
@@ -441,7 +456,7 @@ function liveHtml() {
   else body = `<p class="center" style="margin:0">${esc(x.lvLeft)} <b class="count" style="font-size:24px;color:var(--gold)" data-cd="${LV.end}">${countdown(LV.end)}</b></p>
       <p class="small">${esc(x.lvRule(LV.qs.length, Math.round((LV.end - LV.at) / 60000)))}</p>
       <form id="lvF" novalidate style="display:flex;flex-direction:column;gap:12px">${LV.qs.map((q, i) => `<div class="qcard" style="margin:0"><span class="tag">${i + 1}</span><p class="qtext" style="font-size:17px">${esc(q)}</p>
-        <input class="in" data-lq="${i}" maxlength="60" autocomplete="off" style="margin-top:10px;color:var(--ivory)"></div>`).join('')}
+        <input class="in" data-lq="${i}" maxlength="60" autocomplete="off" style="margin-top:10px;color:var(--fg)"></div>`).join('')}
         <div id="lerr" class="err" hidden></div><button class="cta" type="submit">${esc(x.lvSend)}</button></form>`;
   return `<section class="final" style="text-align:left"><h3>★ ${esc(x.lvT)}</h3><p style="margin:6px 0 10px;font-weight:700">${esc(x.lvYou)}</p>${body}</section>`;
 }
@@ -461,7 +476,7 @@ function vJumboq() {
     const card = (q) => `<div class="qcard">${ASTRO}<span class="tag">${esc(tt.cat)}</span>${q ? `<p class="qtext">${esc(q)}</p>` : ''}<p class="qhint">${esc(tt.hint)}</p></div>`;
     if (P.paused) h += card(null) + `<div class="box"><p>${esc(x.paused)}</p></div>`;
     else if (tt.answered) {
-      h += card(tt.q) + `<div class="form"><div class="ok"><b>${esc(tt.late ? x.lateT : x.sent)}</b><br>${esc(x.yourAns)} <b>${esc(tt.my)}</b><br><span class="small" style="color:#9fe9da">${esc(x.sentNote)}</span></div></div>`;
+      h += card(tt.q) + `<div class="form"><div class="ok"><b>${esc(tt.late ? x.lateT : x.sent)}</b><br>${esc(x.yourAns)} <b>${esc(tt.my)}</b><br><span class="small" style="opacity:.85">${esc(x.sentNote)}</span></div></div>`;
     } else if (tt.expired) {
       h += card(null) + `<div class="box"><p class="res-no">${esc(x.expired)}</p></div>`;
     } else if (!tt.windowOpen && !tt.opened) {
@@ -494,8 +509,8 @@ function vJumboq() {
     else res = `<span class="res-no">${esc(x.wrong)}</span>`;
     h += `<div class="box"><p class="k">${esc(P.today ? x.prevT : x.day(pv.day))} · ${esc(pv.cat)}</p>
       <p style="font-size:15px">${esc(pv.q)}</p>
-      <p style="margin-top:8px;color:var(--muted)">${esc(x.correct)} <b style="color:#ffe08a">${esc(pv.ans)}</b></p>
-      ${pv.my != null ? `<p style="color:var(--muted)">${esc(x.yourAns)} <b style="color:var(--ivory)">${esc(pv.my)}</b></p>` : ''}
+      <p style="margin-top:8px;color:var(--muted)">${esc(x.correct)} <b style="color:var(--hi)">${esc(pv.ans)}</b></p>
+      ${pv.my != null ? `<p style="color:var(--muted)">${esc(x.yourAns)} <b style="color:var(--fg)">${esc(pv.my)}</b></p>` : ''}
       <p style="margin-top:6px">${res}</p>
       <p class="small" style="margin-top:6px">${esc(x.solvedIn(pv.cls, pv.solvedIn))}</p></div>`;
   }
@@ -603,7 +618,8 @@ function fxLoop() {
   for (const f of fx.flakes) {
     f.y += f.s; f.p += 0.012; f.x += Math.sin(f.p) * 0.35;
     if (f.y > fx.h + 4) { f.y = -4; f.x = Math.random() * fx.w; }
-    c.globalAlpha = f.a; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(f.x, f.y, f.r, 0, 6.283); c.fill();
+    if (theme === 'day') { c.globalAlpha = 0.25; c.fillStyle = '#5f86b3'; c.beginPath(); c.arc(f.x, f.y, f.r + 0.9, 0, 6.283); c.fill(); }
+    c.globalAlpha = theme === 'day' ? 0.95 : f.a; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(f.x, f.y, f.r, 0, 6.283); c.fill();
   }
   for (let i = fx.bits.length - 1; i >= 0; i--) {
     const b = fx.bits[i];
@@ -645,6 +661,8 @@ function go(v) { if (location.hash !== '#' + v) location.hash = v; else { view =
 window.addEventListener('hashchange', () => { view = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'arca'; if (S) render(); window.scrollTo(0, 0); });
 $('#langBtn').addEventListener('click', () => { L = L === 'uz' ? 'ru' : 'uz'; store.set('lang', L); if (S) { applyLook(); render(); } });
 $('#meChip').addEventListener('click', () => go('men'));
+$('#themeBtn').addEventListener('click', () => { theme = theme === 'day' ? 'night' : 'day'; store.set('theme', theme); applyTheme(); if (S) applyLook(); });
+applyTheme();
 
 setInterval(() => {
   document.querySelectorAll('[data-cd]').forEach((el) => {
