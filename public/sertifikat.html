@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sertifikatlar — Mirzo Uluğbek arçasi</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+@page { size: A4 landscape; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #d9d4c7; font-family: Nunito, sans-serif; color: #1a2340; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; gap: 12px; align-items: center; justify-content: center; padding: 12px; background: #0a1633; color: #f4ecd8; font-weight: 700; }
+.bar button { height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: #f0c35a; color: #1a2340; font: 800 15px Nunito, sans-serif; cursor: pointer; }
+.sheet { width: 297mm; height: 210mm; margin: 10mm auto; background: #fffdf7; position: relative; overflow: hidden; page-break-after: always; box-shadow: 0 6px 30px rgba(0,0,0,.25); }
+.frame { position: absolute; inset: 9mm; border: 2.2mm solid transparent; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect width='24' height='24' fill='%231f4ea8'/%3E%3Cpolygon points='6,6 18,6 18,18 6,18' fill='none' stroke='%23f0c35a' stroke-width='1.3'/%3E%3Cpolygon points='12,2.5 21.5,12 12,21.5 2.5,12' fill='none' stroke='%232bb3c0' stroke-width='1.3'/%3E%3C/svg%3E") 8 round; }
+.inner { position: absolute; inset: 15mm; border: .5mm solid #c8952c; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 9mm 22mm 8mm; }
+.logo { height: 17mm; max-width: 90mm; object-fit: contain; }
+.school { margin-top: 3mm; font-size: 11pt; color: #5b6480; font-weight: 700; }
+h1 { margin: 5mm 0 0; font: 700 44pt/1 Philosopher, serif; color: #b07d1e; letter-spacing: 2pt; }
+.contest { margin-top: 2mm; font: 700 14pt Philosopher, serif; color: #1f4ea8; }
+.name { margin-top: 8mm; font: 700 32pt/1.1 Philosopher, serif; color: #0a1633; border-bottom: .4mm solid #c8952c; padding: 0 12mm 2mm; }
+.who { margin-top: 3mm; font-size: 13pt; font-weight: 700; color: #3a4466; }
+.text { margin-top: 6mm; font-size: 14pt; line-height: 1.45; max-width: 200mm; }
+.text b { color: #b07d1e; }
+.foot { margin-top: auto; width: 100%; display: flex; justify-content: space-between; align-items: flex-end; font-size: 11pt; }
+.sign { text-align: left; min-width: 70mm; }
+.sign .l { border-top: .3mm solid #1a2340; margin-top: 12mm; padding-top: 1.5mm; color: #5b6480; }
+.seal { width: 30mm; height: 30mm; }
+.date { text-align: right; min-width: 70mm; color: #3a4466; font-weight: 700; }
+.place { position: absolute; right: 26mm; top: 24mm; width: 26mm; height: 26mm; }
+@media print { body { background: none; } .bar { display: none; } .sheet { margin: 0; box-shadow: none; } }
+</style>
+</head>
+<body>
+<div class="bar"><span id="cnt"></span><button type="button" id="pr">Çop etiş / PDF</button></div>
+<div id="list"></div>
+<script>
+{
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let D = null;
+try { D = JSON.parse(localStorage.getItem('arca:cert')); } catch { D = null; }
+const list = document.getElementById('list');
+if (!D) { list.innerHTML = '<p style="text-align:center;padding:40px">Ma\'lumot topilmadi. Admin paneldan «Sertifikatlarni tayyorlaş» tugmasini bosing.</p>'; }
+else {
+  const STAR = (n) => `<svg class="place" viewBox="0 0 100 100" aria-hidden="true"><polygon points="20,20 80,20 80,80 20,80" fill="#f0c35a"/><polygon points="50,8 92,50 50,92 8,50" fill="#f0c35a"/><circle cx="50" cy="50" r="27" fill="#fffdf7"/><text x="50" y="62" text-anchor="middle" font-family="Philosopher" font-weight="700" font-size="34" fill="#b07d1e">${n}</text></svg>`;
+  const TREE = '<svg class="seal" viewBox="0 0 60 60" aria-hidden="true"><polygon points="30,8 18,26 42,26" fill="#2f9a63"/><polygon points="30,16 13,38 47,38" fill="#1b6e44"/><polygon points="30,26 9,50 51,50" fill="#145232"/><rect x="26" y="50" width="8" height="6" fill="#1f4ea8"/><polygon points="30,1 34,5 30,9 26,5" fill="#f0c35a"/><circle cx="24" cy="34" r="2" fill="#e2574c"/><circle cx="36" cy="30" r="2" fill="#2bb3c0"/><circle cx="30" cy="44" r="2.2" fill="#f0c35a"/><circle cx="20" cy="46" r="1.8" fill="#a66ad9"/><circle cx="40" cy="45" r="1.8" fill="#3f6fd1"/></svg>';
+  list.innerHTML = D.items.map((it) => {
+    const ru = it.cls.endsWith('-B');
+    const contest = ru ? `Новогодний конкурс знаний «${D.title.ru || 'Ёлка Мирзо Улугбека'}»` : `«${D.title.uz || 'Mirzo Uluğbek arçasi'}» Yangi yil bilimlar tanlovi`;
+    const date = ru ? (D.date === '25-dekabr 2026-yil' ? '25 декабря 2026 г.' : D.date) : D.date;
+    let name, who, text;
+    if (it.kind === 'cls') {
+      name = ru ? `${it.cls} класс` : `${it.cls} sinfi jamoasi`;
+      who = ru ? `Классный руководитель: ${it.teacher}` : `Sinf rahbari: ${it.teacher}`;
+      text = ru ? `награждается за <b>${it.place}-е место</b> в конкурсе среди классов (в среднем <b>${it.pts}</b> баллов на ученика).`
+                : `sinflar örtasidagi bellaşuvda <b>${it.place}-örinni</b> egallagani uçun taqdirlanadi (bir öquvçiga örtaça <b>${it.pts}</b> ball).`;
+    } else {
+      name = it.name;
+      who = ru ? `ученик(ца) ${it.cls} класса` : `${it.cls} sinf öquvçisi`;
+      text = ru ? `награждается за <b>${it.place}-е место</b> в конкурсе: решено заданий — <b>${it.solved}</b>, набрано <b>${it.pts}</b> баллов.`
+                : `tanlovda <b>${it.place}-örinni</b> egallagani uçun taqdirlanadi: <b>${it.solved}</b> ta jumboqni yeçib, <b>${it.pts}</b> ball töpladi.`;
+    }
+    return `<section class="sheet"><div class="frame"></div>${it.place <= 3 ? STAR(it.place) : ''}<div class="inner">
+      <img class="logo" src="${esc(D.logo)}" alt="">
+      <div class="school">${esc(ru ? D.sub.ru : D.sub.uz)}</div>
+      <h1>${ru ? 'СЕРТИФИКАТ' : 'SERTIFIKAT'}</h1>
+      <div class="contest">${esc(contest)}</div>
+      <div class="name">${esc(name)}</div>
+      <div class="who">${esc(who)}</div>
+      <div class="text">${text}</div>
+      <div class="foot"><div class="sign"><div class="l">${ru ? 'Директор' : 'Direktor'}${D.director ? ' — ' + esc(D.director) : ''}</div></div>${TREE}<div class="date">${esc(date)}</div></div>
+    </div></section>`;
+  }).join('');
+  document.getElementById('cnt').textContent = D.items.length + ' ta sertifikat';
+}
+document.getElementById('pr').onclick = () => { try { window.print(); } catch { /* yo'q */ } };
+}
+</script>
+</body>
+</html>

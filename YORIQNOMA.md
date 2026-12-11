@@ -1,0 +1,85 @@
+# Mirzo Uluğbek arçasi — joylaş yöriqnomasi
+
+Sayt Vercel'da işlaydi, ma'lumotlar Upstash bepul bazasida saqlanadi. Hammasi bepul tarifda.
+Taxminan 10 daqiqa ketadi. 11-dekabr kuni bajaring, 12-dekabr soat 08:00 da birinçi jumboq avtomatik oçiladi.
+
+## 1. GitHub'ga yuklaş
+
+1. github.com saytiga kiring, yuqori öng burçakdagi **+** → **New repository**.
+2. Nomi: `ulugbek-arca`. **Private** ni tanlang. **Create repository** ni bosing.
+3. Oçilgan sahifada **uploading an existing file** havolasini bosing.
+4. Zip arxivni oçing. Ičidagi **barça fayl va papkalarni** (`api`, `data`, `lib`, `public`, `package.json`, `vercel.json` va boşqalar) brauzer oynasiga sudrab tashlang.
+   Papkaning özini emas, ičidagilarini tashlang.
+5. Pastda **Commit changes** ni bosing.
+
+## 2. Vercel'da loyiha oçiş
+
+1. vercel.com saytiga GitHub orqali kiring.
+2. **Add New… → Project** → `ulugbek-arca` qarşisida **Import**.
+3. **Project Name**: `ulugbek-arca` (sayt manzili `ulugbek-arca.vercel.app` böladi).
+   **Framework Preset**: `Other`. Boşqa narsaga teğmang.
+4. **Deploy** ni bosing. Bir daqiqada tayyor böladi.
+
+## 3. Ma'lumotlar bazasini ulaş (majburiy)
+
+1. Vercel'da loyihaga kiring → yuqoridagi **Storage** bölimi.
+2. **Create Database** (yoki **Browse Marketplace**) → **Upstash** → **Upstash for Redis**.
+3. Tarif: **Free**. Hudud (region): **Frankfurt (eu-central-1)** — Toşkentga eng yaqini.
+4. Yaratilgandan keyin **Connect Project** → `ulugbek-arca` → barça muhitlarni (Production, Preview, Development) belgilang → **Connect**.
+
+Baza ulanmagan bölsa, sayt işlamaydi va admin panelda «Ma'lumotlar bazasi ulanmagan» degan yozuv çiqadi.
+Bu ataylab qilingan: aks holda öquvçilarning javoblari yöqolib ketişi mumkin edi.
+
+## 4. Admin parolini qöyiş
+
+1. Loyiha → **Settings → Environment Variables**.
+2. **Key**: `ADMIN_PASSWORD`, **Value**: faqat siz biladigan kuçli parol (kamida 10 belgi). **Save**.
+3. **Deployments** bölimi → eng yuqoridagi deploy yonidagi **⋯** → **Redeploy**. Bu baza va parol kuçga kirişi uçun kerak.
+
+## 5. Tekşiriş va sinov
+
+1. `https://ulugbek-arca.vercel.app/admin.html` ni oçing va parol bilan kiring.
+   Tepada **«baza: Upstash»** yozilgan bölişi kerak.
+2. **Umumiy** bölimi → **Sinov rejimi** → `1-kun` → **Qöllaş**.
+3. Telefoningizdan bosh sahifani oçing, ismingizni yozib arçaga qöşiling, jumboqqa javob bering.
+   Sinov rejimida boşqa kunlarni ham tanlab köring.
+4. Hammasi ma'qul bölsa: **Tozalaş** bölimi → `TOZALASH` deb yozing → **Hammasini öçiriş**.
+   Bu sinov ma'lumotlarini öçiradi va sinov rejimini öçiradi.
+   Buni **12-dekabr soat 08:00 dan oldin** albatta bajaring.
+
+## 6. Tanlov davomida
+
+- **Har kuni ertalab** Telegram kanalga havola tasşang: `https://ulugbek-arca.vercel.app`.
+  Ulaşganda chiroyli rasm (arça va sarlavha) avtomatik çiqadi.
+- **Admin → Öquvçilar**: yomon tilak örtib ketsa «Yaşiriş», soxta öquvçi bölsa «Öçiriş».
+  Öquvçi kiriş kodini unutsa, kodi shu jadvalda turadi.
+- **Admin → Jumboqlar**: savol yoki javobda xato topilsa, tuzating va **«Shu kun javoblarini qayta tekşiriş»** ni bosing. Ballar qayta hisoblanadi.
+- **Admin → Sinflar**: sinfga yangi öquvçi kelsa, sonini oşiring (sinf töldi deb belgilansa, röyxat yopiladi).
+- **Admin → Körinish**: ranglar, sarlavha, e'lon matni, logolar.
+- **Admin → Umumiy → «Jumboqlarni vaqtinça töxtatiş»**: favqulodda holatda javob qabul qilişni töxtatadi.
+
+## 7. Final (25-dekabr)
+
+1. Oxirgi (14-) jumboq 25-dekabr soat 08:00 da oçiladi.
+2. Tantanali yakun vaqtida **Admin → Umumiy → «Finalni e'lon qiliş»** ni bosing.
+   Javob qabul qiliş töxtaydi, 14-kun natijalari hisoblanadi, arça çöqqisidagi yulduz yonadi, bosh sahifada ğolib sinf va eng yaxşi öquvçilar çiqadi.
+3. **Admin → Sertifikat**: kimlarga berilişini belgilang, direktor ismini yozing → **Sertifikatlarni tayyorlaş** → yangi oynada **Çop etiş / PDF**.
+   Çop etiş oynasida «Fon grafikasi» (Background graphics) yoqilgan bölsin, qoğoz A4, yotiq (landscape).
+
+## Qoidalar (qisqaça)
+
+| Nima | Qanday |
+|---|---|
+| Jumboq | Har kuni 08:00 da oçiladi, ertasi kuni 08:00 da yopiladi. Bitta uriniş. |
+| Tögri javob | +10 ball |
+| «Oltin şar» | Kun davomida birinçi tögri topgan 50 kişiga +5 ball (sonini adminda özgartiriş mumkin) |
+| Seriya | Ketma-ket 5 kun topsa +5 ball |
+| Natija | Ertasi kuni 08:00 da körinadi (javoblar boşqalarga oldindan oşkor bölmasligi uçun) |
+| Osmondagi yulduz | Kunda kamida 30 ta tögri javob yiğilsa yonadi (sonini adminda özgartiriş mumkin). 15-yulduz finalda yonadi |
+| Sinf reytingi | Sinfdagi barça ballar ÷ sinfdagi öquvçilar soni (adminda belgilangan son) |
+| Til | A sinflar — özbekça (yangi alifbo), B sinflar — rusça |
+
+## Kompyuterda sinab köriş (ixtiyoriy)
+
+Node.js örnatilgan bölsa: `npm install`, keyin `npm run dev` → http://localhost:3000.
+Admin paroli: `sinov123`. Ma'lumotlar faqat xotirada saqlanadi.

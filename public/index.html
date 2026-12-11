@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mirzo Uluğbek arçasi</title>
+<meta name="description" content="Mirzo Uluğbek nomidagi ixtisoslaştirilgan maktabning Yangi yil bilimlar tanlovi: har kuni jumboq yeç, arçaga öyinçoq os, sinfing bilan yulduzlarni yoq.">
+<meta property="og:title" content="Mirzo Uluğbek arçasi 🎄">
+<meta property="og:description" content="12–25-dekabr: har kuni bitta jumboq. Arçaga öyinçoğingni os, sinfing bilan osmonda 2027 yulduzlarini yoq!">
+<meta property="og:image" content="/og.png">
+<meta name="theme-color" content="#0a1633">
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+  <div class="girih" aria-hidden="true"></div>
+  <header class="top">
+    <div class="brand">
+      <img id="logo" class="logo" src="/logo-light.png" alt="Mirzo Ulugbek nomidagi maktab logotipi">
+      <h1 id="title">Mirzo Uluğbek arçasi</h1>
+      <p id="dayline" class="muted"></p>
+    </div>
+    <div class="topright">
+      <button id="langBtn" class="chip" type="button" aria-label="Til / Язык">RU</button>
+      <button id="meChip" class="mechip" type="button" hidden></button>
+    </div>
+  </header>
+  <div id="notice" class="notice" hidden></div>
+
+  <main id="view"></main>
+
+  <nav class="nav" aria-label="Bölimlar">
+    <a href="#arca" data-v="arca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 6 10h3l-4 6h4l-3 5h12l-3-5h4l-4-6h3z"/></svg><span data-t="navArca"></span></a>
+    <a href="#jumboq" data-v="jumboq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/></svg><span data-t="navJumboq"></span></a>
+    <a href="#reyting" data-v="reyting"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V11M12 20V5M18 20v-6"/></svg><span data-t="navReyting"></span></a>
+    <a href="#men" data-v="men"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span data-t="navMen"></span></a>
+  </nav>
+</div>
+<div id="pop" class="pop" hidden role="dialog" aria-modal="false"></div>
+<div id="toast" class="toast" hidden role="status"></div>
+<script src="/app.js"></script>
+</body>
+</html>

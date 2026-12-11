@@ -1,0 +1,512 @@
+// Mirzo Uluğbek arçasi — sahifa mantig'i
+(() => {
+'use strict';
+
+// ---------- Matnlar ----------
+const T = {
+  uz: {
+    navArca: 'Arça', navJumboq: 'Jumboq', navReyting: 'Reyting', navMen: 'Men', lang: 'RU',
+    dayLine: (d) => `12–25-dekabr · bugun ${d}-kun`, before: '12–25-dekabr · tez orada boşlanadi', after: '12–25-dekabr · tanlov yakunlandi',
+    sky: (l) => `Osmonda <b class="y">${l} / 15</b> yulduz yondi`,
+    skyToday: (n) => ` · bugun <b class="t">${n}</b> kişi javob berdi`,
+    skyRule: (t) => `Har kuni kamida ${t} ta tögri javob yiğilsa, yangi yulduz yonadi`,
+    hint: 'Kattalaştiring yoki öyinçoqni bosing', legend: 'Rang — sinf · kattaligi — topilgan jumboqlar',
+    hung: (n) => `<b>${n}</b> öyinçoq osildi`, lead: (c) => `Yetakçi sinf: <b class="t">${c}</b>`,
+    cta: 'Bugungi jumboq', ctaJoin: 'Arçaga qöşil', ctaSeen: 'Javob berilgan — natija ertaga',
+    pts: (p, s) => `${p} ball · ${s} ta jumboq`, noWish: '',
+    joinT: 'Arçaga qöşil', joinLead: 'Ismingni yoz va sinfingni tanla — jumboqlar sinfingga mos keladi. Röyxatdan ötiş va parol kerak emas.',
+    nameL: 'Ism va familiya', namePh: 'Masalan, Aziza Karimova', clsL: 'Sinfing', aHint: 'A sinflar — özbekça', bHint: 'B sinflar — на русском', fullS: 'töldi',
+    wishL: 'Yangi yil tilaging', wishPh: 'Masalan: Hammaga omad va yaxşi baholar!', wishNote: 'Tilaging arçada hammaga körinadi',
+    warn: 'Haqoratli yoki yomon söz bor tilak qabul qilinmaydi.', hang: 'Öyinçoqni osiş',
+    haveCode: 'Boşqa telefondan kirmoqçimisan? Kiriş kodingni yoz:', codeL: 'Kiriş kodi', codeBtn: 'Kiriş',
+    welcome: 'Öyinçoğing arçaga osildi!', welcomeCode: 'Kiriş kodingni saqlab qöy — boşqa telefondan kiriş uçun kerak böladi:',
+    qT: 'Bugungi jumboq', forCls: (c) => `${c} sinf uçun`, ansL: 'Javobing', ansPh: 'Javobni yoz', send: 'Javobni yuboriş',
+    rule: 'Bitta uriniş. Tögri javob ertaga soat 08:00 da oçiladi.', closesIn: 'Jumboq yopilişiga:',
+    sent: 'Javobing qabul qilindi', sentNote: 'Natija ertaga soat 08:00 da ma\'lum böladi.', yourAns: 'Javobing:',
+    prevT: 'Keçagi jumboq', correct: 'Tögri javob:', right: 'Sen topding! +10 ball', gold: 'Oltin şar! Birinçilardan bölib topding: +15 ball',
+    wrong: 'Bu safar topilmadi', noAns: 'Javob bermagansan', solvedIn: (c, n) => `${c} sinfidan ${n} kişi topdi`,
+    beforeT: 'Birinçi jumboq 12-dekabr soat 08:00 da oçiladi', startsIn: 'Boşlanişiga:', endedT: 'Barça jumboqlar tugadi. Natijalarni Reyting böliminda kör!',
+    paused: 'Jumboqlar vaqtinça töxtatilgan. Birozdan keyin qayta kir.', needJoin: 'Jumboq yeçiş uçun avval arçaga qöşil.',
+    streak: (n) => `${n} kunlik seriya`, day: (d) => `${d}-kun`, dateOf: (d) => `${11 + d}-dekabr`, kun: 'kun',
+    rT: 'Reyting', tCls: 'Sinflar', tPup: 'Öquvçilar', clsNote: (u) => `Bir öquvçiga örtaça ball · ${u} kun natijasi`,
+    noneYet: 'Natijalar birinçi kun yopilgandan keyin (13-dekabr, 08:00) paydo böladi.', topT: 'Eng yaxşi öquvçilar', ball: 'ball', myPlace: (p, t) => `Sening öring: ${p} / ${t}`,
+    menT: 'Mening sahifam', sPts: 'Ball', sSolved: 'Topilgan jumboq', sGold: 'Oltin şar', sStreak: 'Eng uzun seriya',
+    codeT: 'Kiriş kodi', codeNote: 'Boşqa telefondan kiriş uçun shu kodni yoz. Uni hech kimga berma.', histT: 'Kunlar',
+    myWish: 'Tilaging', wishHidden: 'Admin tomonidan yaşirilgan', logout: 'Bu telefondan çiqiş', logoutQ: 'Kodingni yozib oldingmi? Çiqqandan keyin faqat kod bilan kira olasan.', yes: 'Ha, çiqiş', no: 'Yöq',
+    finalT: 'Natijalar e\'lon qilindi!', winCls: 'Ğolib sinf', winners: 'Eng yaxşi öquvçilar',
+    err: {
+      name: 'Ism va familiyani tögri yoz (faqat harflar).', badname: 'Ismda nomaqbul söz bor.', badwish: 'Tilagingda nomaqbul söz bor. Iltimos, boşqaça yoz.',
+      wish: 'Tilak yoz (kamida 3 ta harf).', full: 'Bu sinf töldi. Adminga murojaat qiling.', exists: 'Bu sinfda bu ism allaqaçon bor. Agar bu sen bölsang, pastda kiriş kodingni yoz.',
+      code: 'Kod notögri.', final: 'Tanlov yakunlangan.', net: 'Internet bilan muammo. Qayta urinib kör.', cls: 'Sinfingni tanla.', already: 'Bugun javob berib bölgansan.',
+      closed: 'Bu jumboq yopilgan.', paused: 'Jumboqlar vaqtinça töxtatilgan.', empty: 'Javobni yoz.', auth: 'Qayta kiriş kerak.', nodb: 'Sayt hali sozlanmoqda. Birozdan keyin kiring.', server: 'Serverda xatolik. Birozdan keyin urinib kör.',
+    },
+  },
+  ru: {
+    navArca: 'Ёлка', navJumboq: 'Задание', navReyting: 'Рейтинг', navMen: 'Я', lang: 'UZ',
+    dayLine: (d) => `12–25 декабря · сегодня день ${d}`, before: '12–25 декабря · скоро начнётся', after: '12–25 декабря · конкурс завершён',
+    sky: (l) => `На небе зажглось <b class="y">${l} / 15</b> звёзд`,
+    skyToday: (n) => ` · сегодня ответили <b class="t">${n}</b>`,
+    skyRule: (t) => `Если за день набрать хотя бы ${t} правильных ответов, зажигается новая звезда`,
+    hint: 'Увеличьте или нажмите на игрушку', legend: 'Цвет — класс · размер — решённые задания',
+    hung: (n) => `<b>${n}</b> игрушек на ёлке`, lead: (c) => `Лидирует: <b class="t">${c}</b>`,
+    cta: 'Задание дня', ctaJoin: 'Повесить игрушку', ctaSeen: 'Ответ отправлен — итог завтра',
+    pts: (p, s) => `${p} баллов · решено ${s}`, noWish: '',
+    joinT: 'Присоединяйся', joinLead: 'Напиши имя и выбери класс — задания будут для твоего класса. Регистрация и пароль не нужны.',
+    nameL: 'Имя и фамилия', namePh: 'Например, Азиза Каримова', clsL: 'Твой класс', aHint: 'A классы — özbekça', bHint: 'Б классы — на русском', fullS: 'мест нет',
+    wishL: 'Новогоднее пожелание', wishPh: 'Например: Всем удачи и хороших оценок!', wishNote: 'Пожелание увидят все на ёлке',
+    warn: 'Пожелания с грубыми или оскорбительными словами не принимаются.', hang: 'Повесить игрушку',
+    haveCode: 'Входишь с другого телефона? Введи свой код:', codeL: 'Код входа', codeBtn: 'Войти',
+    welcome: 'Твоя игрушка на ёлке!', welcomeCode: 'Сохрани код входа — он нужен, чтобы войти с другого телефона:',
+    qT: 'Задание дня', forCls: (c) => `для ${c} класса`, ansL: 'Твой ответ', ansPh: 'Напиши ответ', send: 'Отправить ответ',
+    rule: 'Одна попытка. Правильный ответ откроется завтра в 08:00.', closesIn: 'До закрытия:',
+    sent: 'Ответ принят', sentNote: 'Результат станет известен завтра в 08:00.', yourAns: 'Твой ответ:',
+    prevT: 'Вчерашнее задание', correct: 'Правильный ответ:', right: 'Верно! +10 баллов', gold: 'Золотой шар! Ты среди первых: +15 баллов',
+    wrong: 'В этот раз не получилось', noAns: 'Ты не отвечал(а)', solvedIn: (c, n) => `В ${c} верно ответили: ${n}`,
+    beforeT: 'Первое задание откроется 12 декабря в 08:00', startsIn: 'До начала:', endedT: 'Все задания завершены. Смотри итоги в разделе «Рейтинг»!',
+    paused: 'Задания временно приостановлены. Зайди чуть позже.', needJoin: 'Чтобы решать задания, сначала повесь свою игрушку.',
+    streak: (n) => `${n} дн. подряд`, day: (d) => `День ${d}`, dateOf: (d) => `${11 + d} декабря`, kun: 'дн.',
+    rT: 'Рейтинг', tCls: 'Классы', tPup: 'Ученики', clsNote: (u) => `Средний балл на ученика · итоги ${u} дн.`,
+    noneYet: 'Результаты появятся после закрытия первого дня (13 декабря, 08:00).', topT: 'Лучшие ученики', ball: 'балл.', myPlace: (p, t) => `Твоё место: ${p} / ${t}`,
+    menT: 'Моя страница', sPts: 'Баллы', sSolved: 'Решено заданий', sGold: 'Золотые шары', sStreak: 'Лучшая серия',
+    codeT: 'Код входа', codeNote: 'Введи этот код, чтобы войти с другого телефона. Никому его не давай.', histT: 'Дни',
+    myWish: 'Твоё пожелание', wishHidden: 'Скрыто администратором', logout: 'Выйти на этом телефоне', logoutQ: 'Ты записал(а) код? После выхода войти можно только по коду.', yes: 'Да, выйти', no: 'Нет',
+    finalT: 'Итоги объявлены!', winCls: 'Класс-победитель', winners: 'Лучшие ученики',
+    err: {
+      name: 'Правильно напиши имя и фамилию (только буквы).', badname: 'В имени недопустимое слово.', badwish: 'В пожелании недопустимое слово. Напиши, пожалуйста, иначе.',
+      wish: 'Напиши пожелание (не меньше 3 букв).', full: 'В этом классе больше нет мест. Обратитесь к администратору.', exists: 'В этом классе уже есть такое имя. Если это ты — введи код входа ниже.',
+      code: 'Неверный код.', final: 'Конкурс завершён.', net: 'Проблема с интернетом. Попробуй ещё раз.', cls: 'Выбери класс.', already: 'Сегодня ты уже ответил(а).',
+      closed: 'Задание закрыто.', paused: 'Задания временно приостановлены.', empty: 'Напиши ответ.', auth: 'Нужно войти заново.', nodb: 'Сайт ещё настраивается. Зайди чуть позже.', server: 'Ошибка сервера. Попробуй чуть позже.',
+    },
+  },
+};
+const CLASSES = ['7-A', '8-A', '9-A', '10-A', '11-A', '7-B', '8-B', '9-B', '10-B', '11-B'];
+const GRADE_COL = { 7: ['#ffb3aa', '#e2574c', '#7a1712'], 8: ['#fff2bf', '#f0c35a', '#8a5c12'], 9: ['#b8f3f7', '#2bb3c0', '#0d4f5a'], 10: ['#c5d6ff', '#3f6fd1', '#132c6e'], 11: ['#f1d9ff', '#a66ad9', '#4a1f70'] };
+
+// ---------- Holat ----------
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem('arca:' + k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem('arca:' + k, JSON.stringify(v)); } catch { /* yo'q */ } },
+  del(k) { try { localStorage.removeItem('arca:' + k); } catch { /* yo'q */ } },
+};
+let me = store.get('me');            // {id, tok, code, cls, name}
+let L = (me && me.cls.endsWith('-B')) ? 'ru' : (store.get('lang') || 'uz');
+let S = null;                         // /state javobi
+let P = null;                         // /puzzle javobi
+let slots = null, treeSvg = null;
+let view = 'arca', rTab = 'cls', welcome = null, skew = 0;
+const t = () => T[L];
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function api(a, body, q = {}) {
+  const qs = new URLSearchParams({ a, ...q }).toString();
+  let r;
+  try {
+    r = await fetch('/api?' + qs, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  } catch { throw new Error('net'); }
+  const j = await r.json().catch(() => ({ error: 'server' }));
+  if (!r.ok) {
+    if (j.error === 'auth' && me) { store.del('me'); me = null; }
+    throw new Error(j.error || 'server');
+  }
+  return j;
+}
+const errText = (e) => t().err[e.message] || t().err.server;
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 3200); }
+
+async function loadState() {
+  S = await api('state', null, me ? { id: me.id, tok: me.tok } : {});
+  skew = S.now - Date.now();
+  if (me && !S.me) { store.del('me'); me = null; }
+  applyLook();
+}
+async function loadPuzzle() { P = me ? await api('puzzle', null, { id: me.id, tok: me.tok }) : null; }
+
+function applyLook() {
+  const lk = S.look || {};
+  const r = document.documentElement.style;
+  if (lk.gold) { r.setProperty('--gold', lk.gold); r.setProperty('--gold-d', shade(lk.gold, -0.28)); }
+  if (lk.teal) r.setProperty('--teal', lk.teal);
+  if (lk.bg) { r.setProperty('--bg', lk.bg); r.setProperty('--bg2', shade(lk.bg, -0.35)); r.setProperty('--card', shade(lk.bg, 0.12)); }
+  const title = (lk.title && lk.title[L]) || 'Mirzo Uluğbek arçasi';
+  $('#title').textContent = title; document.title = title;
+  $('#logo').src = lk.logoSite ? '/api?a=logo&s=site&v=' + lk.logoSite : '/logo-light.png';
+  const n = lk.notice && lk.notice[L];
+  $('#notice').hidden = !n; $('#notice').textContent = n || '';
+}
+function shade(hex, k) {
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const f = (c) => Math.round(k < 0 ? c * (1 + k) : c + (255 - c) * k);
+  return '#' + [f(r), f(g), f(b)].map((c) => c.toString(16).padStart(2, '0')).join('');
+}
+
+function chrome() {
+  document.documentElement.lang = L;
+  $('#langBtn').textContent = t().lang;
+  document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t()[el.dataset.t]; });
+  document.querySelectorAll('.nav a').forEach((a) => a.setAttribute('aria-current', a.dataset.v === view ? 'page' : 'false'));
+  const dl = $('#dayline');
+  if (!S) dl.textContent = '';
+  else if (S.final || S.day > S.days) dl.textContent = t().after;
+  else if (S.day < 1) dl.textContent = t().before;
+  else dl.textContent = t().dayLine(S.day);
+  const chip = $('#meChip');
+  if (me && S && S.me) { chip.hidden = false; chip.innerHTML = `${esc(S.me.name.split(' ')[0])}<br><b>${esc(S.me.cls)}</b>`; } else chip.hidden = true;
+}
+
+// ---------- Osmon: 2027 yulduz turkumi ----------
+const STAR_PTS = [[45, 22], [91, 22], [45, 78], [91, 78], [130, 22], [176, 22], [176, 78], [130, 78], [215, 22], [261, 22], [215, 78], [261, 78], [300, 22], [346, 22], [318, 78]];
+function skyHtml() {
+  const st = S.stars.concat([{ d: 15, lit: S.final, done: S.final, today: false }]);
+  const line = (a, b) => `<line x1="${STAR_PTS[a][0]}" y1="${STAR_PTS[a][1]}" x2="${STAR_PTS[b][0]}" y2="${STAR_PTS[b][1]}" stroke="${st[a].lit && st[b].lit ? 'var(--gold)' : '#3a5487'}" stroke-width="${st[a].lit && st[b].lit ? 1.5 : 1}" ${st[a].lit && st[b].lit ? '' : 'stroke-dasharray="2 4"'}/>`;
+  const links = [[0, 1], [1, 2], [2, 3], [4, 5], [5, 6], [6, 7], [7, 4], [8, 9], [9, 10], [10, 11], [12, 13], [13, 14]].map(([a, b]) => line(a, b)).join('');
+  const dots = st.map((s, i) => {
+    const [x, y] = STAR_PTS[i];
+    if (s.lit) return `<circle cx="${x}" cy="${y}" r="11" fill="#ffe08a" opacity=".22"/><circle cx="${x}" cy="${y}" r="5" fill="#ffe08a"/>`;
+    if (s.today) return `<circle class="pulse" cx="${x}" cy="${y}" r="9" fill="none" stroke="var(--teal)" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${x}" cy="${y}" r="3.5" fill="var(--teal)"/>`;
+    if (s.done) return `<circle cx="${x}" cy="${y}" r="3" fill="#56607a"/>`;
+    return `<circle cx="${x}" cy="${y}" r="3" fill="#3a5487"/>`;
+  }).join('');
+  const bg = [[20, 10], [110, 6], [200, 4], [372, 14], [290, 104], [12, 96], [370, 92], [160, 110], [240, 50], [100, 50]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1" fill="#fff" opacity=".5"/>`).join('');
+  const lit = st.filter((s) => s.lit).length;
+  let cap = t().sky(lit);
+  if (S.day >= 1 && S.day <= S.days && !S.final) cap += t().skyToday(S.answeredToday);
+  return `<div class="sky"><svg viewBox="0 0 390 112" role="img" aria-label="2027">${bg}${links}${dots}</svg>
+    <p>${cap}</p><p style="font-size:12px;color:var(--muted2)">${esc(t().skyRule(S.threshold))}</p></div>`;
+}
+
+// ---------- Archa ----------
+async function treeAssets() {
+  if (!treeSvg) {
+    const [a, b] = await Promise.all([fetch('/tree.svg').then((r) => r.text()), fetch('/slots.json').then((r) => r.json())]);
+    treeSvg = a; slots = b;
+  }
+}
+function ornamentsSvg() {
+  const myKey = S.me ? S.me.name + '|' + S.me.cls : null;
+  const used = S.orn.map((o, i) => {
+    let x, y;
+    if (i < slots.length) [x, y] = slots[i];
+    else { const k = i - slots.length; const s = slots[(k * 37) % slots.length]; x = s[0] + (k % 2 ? 5 : -5); y = s[1] + 5; }
+    return { o, i, x, y };
+  });
+  let defs = '';
+  for (const g of [7, 8, 9, 10, 11]) {
+    const c = GRADE_COL[g];
+    defs += `<radialGradient id="og${g}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="${c[0]}"/><stop offset=".38" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>`;
+  }
+  const parts = used.map(({ o, i, x, y }) => {
+    const g = Number(o.c.split('-')[0]);
+    const r = 3.3 + Math.min(o.s, 14) * 0.14;
+    const B = o.c.endsWith('-B');
+    const mine = myKey === o.n + '|' + o.c;
+    const cap = o.g > 0 ? '#ffd76a' : '#c9a24a';
+    return `<g class="o" data-i="${i}" tabindex="0" role="button" aria-label="${esc(o.n)}, ${esc(o.c)}">
+      <line x1="${x}" y1="${(y - r - 4).toFixed(1)}" x2="${x}" y2="${(y - r).toFixed(1)}" stroke="#d9c38a" stroke-width=".5"/>
+      <rect x="${(x - 1.6).toFixed(1)}" y="${(y - r - 1.6).toFixed(1)}" width="3.2" height="2.2" rx=".6" fill="${cap}"/>
+      <circle cx="${x}" cy="${y}" r="${r.toFixed(2)}" fill="url(#og${g})"/>
+      ${B ? `<ellipse cx="${x}" cy="${y}" rx="${(r * 0.97).toFixed(2)}" ry="${(r * 0.24).toFixed(2)}" fill="#fff" opacity=".7"/>` : ''}
+      <ellipse cx="${(x - r * 0.35).toFixed(1)}" cy="${(y - r * 0.4).toFixed(1)}" rx="${(r * 0.28).toFixed(1)}" ry="${(r * 0.18).toFixed(1)}" fill="#fff" opacity=".7"/>
+      ${o.k >= 5 ? `<circle cx="${x}" cy="${y}" r="${(r + 1.6).toFixed(1)}" fill="none" stroke="#ffe08a" stroke-width=".6" opacity=".8"/>` : ''}
+      ${mine ? `<circle class="pulse" cx="${x}" cy="${y}" r="${(r + 3).toFixed(1)}" fill="none" stroke="#fff" stroke-width="1"/>` : ''}
+      <text x="${x}" y="${(y + r + 3.2).toFixed(1)}" text-anchor="middle" font-size="2.6" font-family="Nunito, sans-serif" font-weight="700" fill="#f4ecd8" class="nm">${esc(o.n.split(' ')[0])}</text>
+    </g>`;
+  }).join('');
+  return { defs, parts };
+}
+function mountTree(box, holder) {
+  holder.innerHTML = treeSvg;
+  const svg = holder.querySelector('svg');
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  const { defs, parts } = ornamentsSvg();
+  svg.querySelector('defs').insertAdjacentHTML('beforeend', defs);
+  svg.querySelector('#orn').innerHTML = parts;
+  if (S.final) { svg.querySelector('#topglow').setAttribute('opacity', '1'); svg.querySelector('#topglow').setAttribute('r', '40'); }
+  // Kattalashtirish / surish
+  let vb = { x: 0, y: 0, w: 300, h: 360 };
+  const set = () => {
+    svg.setAttribute('viewBox', `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`);
+    svg.querySelectorAll('.nm').forEach((n) => { n.style.display = vb.w < 170 ? '' : 'none'; });
+  };
+  const clamp = () => {
+    vb.w = Math.max(60, Math.min(300, vb.w)); vb.h = vb.w * 1.2;
+    vb.x = Math.max(0, Math.min(300 - vb.w, vb.x)); vb.y = Math.max(0, Math.min(360 - vb.h, vb.y));
+  };
+  const zoomAt = (k, cx = 150, cy = 180) => {
+    const nw = Math.max(60, Math.min(300, vb.w / k)); const f = nw / vb.w;
+    vb.x = cx - (cx - vb.x) * f; vb.y = cy - (cy - vb.y) * f; vb.w = nw; clamp(); set();
+  };
+  const toSvg = (cx, cy) => { const r = svg.getBoundingClientRect(); const s = Math.max(vb.w / r.width, vb.h / r.height); const ox = (r.width - vb.w / s) / 2, oy = (r.height - vb.h / s) / 2; return [vb.x + (cx - r.left - ox) * s, vb.y + (cy - r.top - oy) * s]; };
+  set();
+  box.querySelector('.zin').onclick = () => zoomAt(1.6, vb.x + vb.w / 2, vb.y + vb.h / 2);
+  box.querySelector('.zout').onclick = () => zoomAt(1 / 1.6, vb.x + vb.w / 2, vb.y + vb.h / 2);
+  svg.addEventListener('wheel', (e) => { e.preventDefault(); const [x, y] = toSvg(e.clientX, e.clientY); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, x, y); }, { passive: false });
+  svg.addEventListener('dblclick', (e) => { const [x, y] = toSvg(e.clientX, e.clientY); zoomAt(vb.w > 120 ? 2.2 : 1 / 2.2, x, y); });
+  const pts = new Map(); let last = null, moved = 0;
+  svg.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, [e.clientX, e.clientY]); last = null; moved = 0; try { svg.setPointerCapture(e.pointerId); } catch { /* yo'q */ } });
+  svg.addEventListener('pointermove', (e) => {
+    if (!pts.has(e.pointerId)) return;
+    const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+    const r = svg.getBoundingClientRect(); const s = Math.max(vb.w / r.width, vb.h / r.height);
+    if (pts.size === 1) {
+      const dx = e.clientX - prev[0], dy = e.clientY - prev[1]; moved += Math.abs(dx) + Math.abs(dy);
+      vb.x -= dx * s; vb.y -= dy * s; clamp(); set();
+    } else if (pts.size === 2) {
+      const [a, b] = [...pts.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); moved += 10;
+      if (last) { const [x, y] = toSvg((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); zoomAt(d / last, x, y); }
+      last = d;
+    }
+  });
+  const up = (e) => { pts.delete(e.pointerId); if (pts.size < 2) last = null; };
+  svg.addEventListener('pointerup', (e) => {
+    const target = e.target.closest && e.target.closest('.o');
+    up(e);
+    if (moved < 8 && target) showOrn(Number(target.dataset.i));
+  });
+  svg.addEventListener('pointercancel', up);
+  svg.addEventListener('keydown', (e) => { const g = e.target.closest('.o'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); showOrn(Number(g.dataset.i)); } });
+}
+function showOrn(i) {
+  const o = S.orn[i]; if (!o) return;
+  const pop = $('#pop');
+  pop.innerHTML = `<button class="x" type="button" aria-label="Yopish">×</button>
+    <div class="h">${esc(o.n)} · <span>${esc(o.c)}</span></div>
+    ${o.w ? `<div class="w">«${esc(o.w)}»</div>` : ''}
+    <div class="s">${esc(t().pts(o.p, o.s))}${o.g ? ' · ★ ' + o.g : ''}</div>`;
+  pop.hidden = false;
+  pop.querySelector('.x').onclick = () => { pop.hidden = true; };
+}
+
+// ---------- Ko'rinishlar ----------
+function vArca() {
+  const lead = S.classes[0] && S.classes[0].avg > 0 ? S.classes[0].c : '—';
+  let fin = '';
+  if (S.final) {
+    const w = S.classes[0];
+    fin = `<section class="final"><h3>${esc(t().finalT)}</h3>
+      <p class="small" style="margin-top:8px">${esc(t().winCls)}</p><div class="win">${esc(w.c)}</div><p class="small">${esc(w.t)} · ${w.avg} ${esc(t().ball)}</p>
+      <p class="small" style="margin-top:12px">${esc(t().winners)}</p>
+      <ol>${S.top.slice(0, 3).map((p) => `<li><b>${esc(p.n)}</b> · ${esc(p.c)} · ${p.p} ${esc(t().ball)}</li>`).join('')}</ol></section>`;
+  }
+  let cta;
+  if (!me) cta = `<a class="cta" href="#men">${esc(t().ctaJoin)}</a>`;
+  else if (S.final || S.day > S.days) cta = `<a class="cta" href="#reyting">${esc(t().navReyting)}</a>`;
+  else cta = `<a class="cta" href="#jumboq">${esc(t().cta)} <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>`;
+  const legend = [7, 8, 9, 10, 11].map((g) => `<span><i style="background:${GRADE_COL[g][1]}"></i>${g}</span>`).join('') + `<span>${esc(t().legend)}</span><span>${esc(t().hint)}</span>`;
+  return `${fin}${skyHtml()}
+    <div class="treebox" id="treebox"><div class="spin">…</div>
+      <div class="zoom"><button class="zin" type="button" aria-label="+">+</button><button class="zout" type="button" aria-label="−">−</button></div>
+    </div>
+    <div class="legend">${legend}</div>
+    <div class="stats"><span>${t().hung(S.orn.length)}</span><span>${t().lead(esc(lead))}</span></div>
+    <div class="band" style="margin-top:14px">${cta}</div>`;
+}
+async function afterArca() {
+  await treeAssets();
+  const box = $('#treebox'); if (!box) return;
+  box.querySelector('.spin').remove();
+  const holder = document.createElement('div'); holder.style.cssText = 'position:absolute;inset:0';
+  box.prepend(holder);
+  mountTree(box, holder);
+}
+
+function vJoin() {
+  const full = S.full || {};
+  const btn = (c) => `<button type="button" data-c="${c}" aria-pressed="false" ${full[c] ? 'disabled' : ''}>${c}${full[c] ? `<small>${esc(t().fullS)}</small>` : ''}</button>`;
+  return `<div class="band"><h2>${esc(t().joinT)}</h2><p style="margin:10px 0 0">${esc(t().joinLead)}</p></div>
+  <form class="form" id="joinF" novalidate>
+    <label class="l" for="nm">${esc(t().nameL)}</label>
+    <input class="in" id="nm" autocomplete="name" maxlength="40" placeholder="${esc(t().namePh)}">
+    <span class="l">${esc(t().clsL)}</span>
+    <div class="clsgrid" role="group">${CLASSES.map(btn).join('')}</div>
+    <div class="row2"><span>${esc(t().aHint)}</span><span>${esc(t().bHint)}</span></div>
+    <label class="l" for="ws">${esc(t().wishL)}</label>
+    <textarea class="in" id="ws" rows="3" maxlength="80" placeholder="${esc(t().wishPh)}"></textarea>
+    <div class="row2"><span>${esc(t().wishNote)}</span><span id="wc">0 / 80</span></div>
+    <p class="small">${esc(t().warn)}</p>
+    <div id="jerr" class="err" hidden></div>
+    <button class="cta" type="submit">${esc(t().hang)}</button>
+  </form>
+  <form class="form" id="codeF" novalidate style="margin-top:18px">
+    <label class="l" for="cd">${esc(t().haveCode)}</label>
+    <div style="display:flex;gap:8px"><input class="in" id="cd" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="ABC123" style="text-transform:uppercase;letter-spacing:3px"><button class="cta ghost" type="submit" style="width:auto;padding:0 18px">${esc(t().codeBtn)}</button></div>
+    <div id="cerr" class="err" hidden></div>
+  </form>`;
+}
+function bindJoin() {
+  let cls = null;
+  document.querySelectorAll('.clsgrid button').forEach((b) => b.addEventListener('click', () => {
+    cls = b.dataset.c;
+    document.querySelectorAll('.clsgrid button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+  const ws = $('#ws'); ws.addEventListener('input', () => { $('#wc').textContent = `${ws.value.length} / 80`; });
+  $('#joinF').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const er = $('#jerr'); er.hidden = true;
+    if (!cls) { er.textContent = t().err.cls; er.hidden = false; return; }
+    const btn = e.submitter || $('#joinF .cta'); btn.disabled = true;
+    try {
+      const r = await api('register', { name: $('#nm').value, cls, wish: ws.value });
+      me = r; store.set('me', r);
+      L = r.cls.endsWith('-B') ? 'ru' : 'uz';
+      welcome = r.code;
+      await loadState(); await loadPuzzle();
+      go('men');
+    } catch (err) { er.textContent = errText(err); er.hidden = false; btn.disabled = false; }
+  });
+  $('#codeF').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const er = $('#cerr'); er.hidden = true;
+    try {
+      const r = await api('login', { code: $('#cd').value });
+      me = r; store.set('me', r); L = r.cls.endsWith('-B') ? 'ru' : 'uz';
+      await loadState(); await loadPuzzle(); go('arca');
+    } catch (err) { er.textContent = errText(err); er.hidden = false; }
+  });
+}
+
+function countdown(target) {
+  const ms = Math.max(0, target - (Date.now() + skew));
+  const d = Math.floor(ms / 86400000), h = Math.floor(ms / 3600000) % 24, m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60;
+  const p = (n) => String(n).padStart(2, '0');
+  return (d ? `${d} ${t().kun} ` : '') + `${p(h)}:${p(m)}:${p(s)}`;
+}
+const ASTRO = '<svg class="astro" viewBox="0 0 86 86" aria-hidden="true"><circle cx="43" cy="43" r="40" fill="none" stroke="#1f4ea8" stroke-width="3"/><path d="M43 3v80M3 43h80" stroke="#1f4ea8" stroke-width="1.5"/><path d="M43 43 72 14" stroke="#1f4ea8" stroke-width="3" stroke-linecap="round"/><circle cx="43" cy="43" r="22" fill="none" stroke="#1f4ea8" stroke-width="1.5" stroke-dasharray="3 3"/></svg>';
+
+function vJumboq() {
+  if (!me) return `<div class="band"><h2>${esc(t().qT)}</h2></div><div class="box"><p>${esc(t().needJoin)}</p></div><div class="band" style="margin-top:14px"><a class="cta" href="#men">${esc(t().ctaJoin)}</a></div>`;
+  const x = t();
+  let h = '';
+  const streak = S.me && S.me.streak >= 2 ? `<span class="streak"><svg width="14" height="14" viewBox="0 0 24 24" fill="#ffb347" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg>${esc(x.streak(S.me.streak))}</span>` : '';
+  if (P.day < 1) {
+    h += `<div class="band"><h2>${esc(x.qT)}</h2></div><div class="box center"><p>${esc(x.beforeT)}</p><p class="small" style="margin-top:10px">${esc(x.startsIn)}</p><div class="count" data-cd="${P.opensAt}">${countdown(P.opensAt)}</div></div>`;
+  } else if (P.today) {
+    const tt = P.today;
+    h += `<div class="band" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px"><p class="meta" style="margin:0">${esc(x.day(tt.day))} · ${esc(x.dateOf(tt.day))} · <b>${esc(x.forCls(me.cls))}</b></p>${streak}</div>
+      <div class="band"><h2 style="margin-top:6px">${esc(x.qT)}</h2></div>
+      <div class="qcard">${ASTRO}<span class="tag">${esc(tt.cat)}</span><p class="qtext">${esc(tt.q)}</p><p class="qhint">${esc(tt.hint)}</p></div>`;
+    if (P.paused) h += `<div class="box"><p>${esc(x.paused)}</p></div>`;
+    else if (tt.answered) {
+      h += `<div class="form"><div class="ok"><b>${esc(x.sent)}</b><br>${esc(x.yourAns)} <b>${esc(tt.my)}</b><br><span class="small" style="color:#9fe9da">${esc(x.sentNote)}</span></div>
+        <p class="small center">${esc(x.closesIn)} <b class="count" style="font-size:16px" data-cd="${P.closesAt}">${countdown(P.closesAt)}</b></p></div>`;
+    } else {
+      h += `<form class="form" id="ansF" novalidate>
+        <label class="l" for="an">${esc(x.ansL)}</label>
+        <input class="in big" id="an" maxlength="60" autocomplete="off" placeholder="${esc(x.ansPh)}">
+        <div id="aerr" class="err" hidden></div>
+        <button class="cta" type="submit">${esc(x.send)}</button>
+        <p class="small center">${esc(x.rule)}<br>${esc(x.closesIn)} <b data-cd="${P.closesAt}">${countdown(P.closesAt)}</b></p>
+      </form>`;
+    }
+  } else {
+    h += `<div class="band"><h2>${esc(x.qT)}</h2></div><div class="box"><p>${esc(x.endedT)}</p></div>`;
+  }
+  if (P.prev) {
+    const pv = P.prev;
+    let res;
+    if (pv.my == null) res = `<span class="res-no">${esc(x.noAns)}</span>`;
+    else if (pv.ok && pv.gold) res = `<span class="res-gold">★ ${esc(x.gold)}</span>`;
+    else if (pv.ok) res = `<span class="res-ok">✓ ${esc(x.right)}</span>`;
+    else res = `<span class="res-no">${esc(x.wrong)}</span>`;
+    h += `<div class="box"><p class="k">${esc(P.today ? x.prevT : x.day(pv.day))} · ${esc(pv.cat)}</p>
+      <p style="font-size:15px">${esc(pv.q)}</p>
+      <p style="margin-top:8px;color:var(--muted)">${esc(x.correct)} <b style="color:#ffe08a">${esc(pv.ans)}</b></p>
+      ${pv.my != null ? `<p style="color:var(--muted)">${esc(x.yourAns)} <b style="color:var(--ivory)">${esc(pv.my)}</b></p>` : ''}
+      <p style="margin-top:6px">${res}</p>
+      <p class="small" style="margin-top:6px">${esc(x.solvedIn(pv.cls, pv.solvedIn))}</p></div>`;
+  }
+  return h;
+}
+function bindJumboq() {
+  const f = $('#ansF'); if (!f) return;
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const er = $('#aerr'); er.hidden = true;
+    const v = $('#an').value.trim();
+    if (!v) { er.textContent = t().err.empty; er.hidden = false; return; }
+    const btn = f.querySelector('.cta'); btn.disabled = true;
+    try { await api('answer', { id: me.id, tok: me.tok, answer: v }); await loadPuzzle(); await loadState(); render(); }
+    catch (err) { er.textContent = errText(err); er.hidden = false; btn.disabled = false; if (err.message === 'already') { await loadPuzzle(); render(); } }
+  });
+}
+
+function vReyting() {
+  const x = t();
+  let h = `<div class="band"><h2>${esc(x.rT)}</h2></div>
+    <div class="tabs" role="tablist"><button role="tab" data-tab="cls" aria-selected="${rTab === 'cls'}">${esc(x.tCls)}</button><button role="tab" data-tab="pup" aria-selected="${rTab === 'pup'}">${esc(x.tPup)}</button></div>`;
+  if (!S.upto) h += `<div class="box"><p>${esc(x.noneYet)}</p></div>`;
+  if (rTab === 'cls') {
+    const max = Math.max(1, ...S.classes.map((c) => c.avg));
+    const cols = ['var(--gold)', 'var(--teal)', '#5b8def'];
+    h += `<p class="small band" style="margin:14px 0 6px">${esc(x.clsNote(S.upto))}</p><div class="rows">` + S.classes.map((c, i) => `
+      <div class="crow${S.me && S.me.cls === c.c ? ' mine' : ''}"><span class="n">${i + 1}</span><span class="c">${esc(c.c)}</span>
+      <div><div class="t">${esc(c.t)}</div><div class="bar"><i style="width:${Math.round((c.avg / max) * 100)}%;${i < 3 && c.avg > 0 ? `background:${cols[i]}` : ''}"></i></div></div>
+      <span class="v">${c.avg.toFixed(1)}</span></div>`).join('') + '</div>';
+  } else {
+    const medal = ['#f0c35a', '#cfd6e4', '#e0a36a'];
+    h += `<div class="list">${S.top.length ? S.top.map((p, i) => `<div class="prow"><span class="r" style="${i < 3 ? `background:${medal[i]}` : ''}">${i + 1}</span><span class="nm">${esc(p.n)}</span><span class="cl">${esc(p.c)}</span><span class="pt">${p.p} ${esc(x.ball)}</span></div>`).join('') : `<p class="small" style="color:#5b6480">—</p>`}</div>`;
+    if (S.me) h += `<p class="band small" style="margin-top:10px">${esc(x.myPlace(S.me.place, S.me.total))} · ${S.me.pts} ${esc(x.ball)}</p>`;
+  }
+  return h;
+}
+function bindReyting() {
+  document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => { rTab = b.dataset.tab; render(); }));
+}
+
+function vMen() {
+  if (!me || !S.me) return vJoin();
+  const x = t(), m = S.me;
+  let h = '';
+  if (welcome) h += `<div class="form"><div class="ok"><b style="font-size:18px">${esc(x.welcome)}</b><br>${esc(x.welcomeCode)}<div class="code" style="margin-top:6px">${esc(welcome)}</div></div></div>`;
+  h += `<div class="band"><h2>${esc(x.menT)}</h2><p class="meta" style="margin-top:8px">${esc(m.name)} · <b>${esc(m.cls)}</b></p></div>
+    <div class="grid4"><div class="stat"><b>${m.pts}</b><span>${esc(x.sPts)}</span></div><div class="stat"><b>${m.solved}</b><span>${esc(x.sSolved)}</span></div>
+    <div class="stat"><b>${m.gold}</b><span>${esc(x.sGold)}</span></div><div class="stat"><b>${m.best}</b><span>${esc(x.sStreak)}</span></div></div>`;
+  const hist = (P && P.history) || [];
+  h += `<p class="band l" style="margin:16px 0 0">${esc(x.histT)}</p><div class="days">` + Array.from({ length: 14 }, (_, i) => {
+    const r = hist[i]; const cls = !r || r.ok == null ? '' : r.ok ? (r.gold ? 'g' : 'y') : 'x';
+    return `<span class="${cls}" title="${esc(x.dateOf(i + 1))}">${i + 1}</span>`;
+  }).join('') + '</div>';
+  h += `<div class="box"><p class="k">${esc(x.myWish)}</p><p>«${esc(m.wish)}»</p>${m.hidden ? `<p class="small">${esc(x.wishHidden)}</p>` : ''}</div>`;
+  h += `<div class="box"><p class="k">${esc(x.codeT)}</p><div class="code">${esc(m.code)}</div><p class="small">${esc(x.codeNote)}</p></div>`;
+  h += `<div class="band" style="margin-top:16px"><button class="cta ghost" id="out" type="button">${esc(x.logout)}</button><div id="outQ" class="box" hidden style="margin:10px 0 0"><p>${esc(x.logoutQ)}</p><div style="display:flex;gap:8px;margin-top:10px"><button class="cta" id="outY" type="button">${esc(x.yes)}</button><button class="cta ghost" id="outN" type="button">${esc(x.no)}</button></div></div></div>`;
+  return h;
+}
+function bindMen() {
+  if (!me || !S.me) return bindJoin();
+  welcome = null;
+  $('#out').onclick = () => { $('#outQ').hidden = false; };
+  $('#outN').onclick = () => { $('#outQ').hidden = true; };
+  $('#outY').onclick = async () => { store.del('me'); me = null; P = null; await loadState(); go('arca'); };
+}
+
+// ---------- Boshqaruv ----------
+const VIEWS = { arca: [vArca, afterArca], jumboq: [vJumboq, bindJumboq], reyting: [vReyting, bindReyting], men: [vMen, bindMen] };
+function render() {
+  chrome();
+  const [v, b] = VIEWS[view];
+  $('#view').innerHTML = v();
+  $('#pop').hidden = true;
+  b && b();
+}
+function go(v) { if (location.hash !== '#' + v) location.hash = v; else { view = v; render(); } }
+window.addEventListener('hashchange', () => { view = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'arca'; if (S) render(); window.scrollTo(0, 0); });
+$('#langBtn').addEventListener('click', () => { L = L === 'uz' ? 'ru' : 'uz'; store.set('lang', L); if (S) { applyLook(); render(); } });
+$('#meChip').addEventListener('click', () => go('men'));
+
+setInterval(() => {
+  document.querySelectorAll('[data-cd]').forEach((el) => {
+    const target = Number(el.dataset.cd);
+    if (target && target - (Date.now() + skew) <= 0) { el.removeAttribute('data-cd'); refresh(); }
+    else if (target) el.textContent = countdown(target);
+  });
+}, 1000);
+async function refresh() { try { await loadState(); await loadPuzzle(); render(); } catch { /* keyin */ } }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+
+(async () => {
+  view = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'arca';
+  $('#view').innerHTML = '<div class="spin">…</div>';
+  try { await loadState(); await loadPuzzle(); render(); }
+  catch (e) { $('#view').innerHTML = `<div class="box"><p>${esc(errText(e))}</p></div>`; }
+})();
+})();

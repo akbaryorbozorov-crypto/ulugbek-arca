@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin — Mirzo Uluğbek arçasi</title>
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+:root { --bg: #f5f2ea; --card: #fff; --ink: #1a2340; --muted: #5b6480; --line: #e2dccb; --navy: #0a1633; --gold: #c8952c; --teal: #1d8f9a; --red: #c0392b; --green: #1f8a5b; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 Nunito, system-ui, sans-serif; }
+header { background: var(--navy); color: #f4ecd8; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+header h1 { margin: 0; font: 700 22px Philosopher, serif; color: #f0c35a; }
+header .s { color: #a9b8d6; font-size: 13px; }
+nav.tabs { display: flex; gap: 4px; flex-wrap: wrap; padding: 10px 16px 0; background: var(--navy); }
+nav.tabs button { border: 0; background: transparent; color: #a9b8d6; padding: 10px 14px; border-radius: 10px 10px 0 0; font-weight: 800; cursor: pointer; font-size: 14px; }
+nav.tabs button[aria-selected="true"] { background: var(--bg); color: var(--ink); }
+main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 60px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-bottom: 16px; }
+.card h2 { margin: 0 0 10px; font: 700 20px Philosopher, serif; }
+.card h3 { margin: 14px 0 6px; font-size: 15px; }
+.muted { color: var(--muted); font-size: 13px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.kpi { background: #faf7ef; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.kpi b { display: block; font-size: 26px; line-height: 1.1; }
+label { display: block; font-size: 13px; font-weight: 800; margin: 8px 0 4px; }
+input[type=text], input[type=number], input[type=password], textarea, select { width: 100%; height: 42px; border: 1.5px solid var(--line); border-radius: 10px; padding: 0 10px; font: inherit; background: #fff; }
+textarea { height: auto; padding: 8px 10px; resize: vertical; }
+input[type=color] { width: 56px; height: 42px; border: 1.5px solid var(--line); border-radius: 10px; padding: 2px; background: #fff; }
+button.b { height: 40px; padding: 0 16px; border-radius: 10px; border: 0; background: var(--navy); color: #fff; font-weight: 800; cursor: pointer; font-size: 14px; }
+button.b.gold { background: #f0c35a; color: var(--ink); }
+button.b.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+button.b.red { background: var(--red); }
+button.b.sm { height: 32px; padding: 0 10px; font-size: 13px; }
+button:disabled { opacity: .5; cursor: default; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 800; padding: 8px 8px; border-bottom: 1.5px solid var(--line); white-space: nowrap; }
+td { padding: 7px 8px; border-bottom: 1px solid #efe9da; vertical-align: top; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.scroll { overflow-x: auto; }
+.pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 800; background: #eef2fb; color: #1f4ea8; }
+.pill.ok { background: #e3f5ec; color: var(--green); } .pill.no { background: #fbe9e7; color: var(--red); } .pill.warn { background: #fff3d6; color: #8a5c12; }
+.hid { opacity: .5; text-decoration: line-through; }
+.toast { position: fixed; right: 16px; bottom: 16px; background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 12px; font-weight: 700; z-index: 9; }
+.login { max-width: 380px; margin: 12vh auto; }
+.pz { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 10px; background: #fdfcf8; }
+.pz .h { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.logo-prev { height: 54px; background: var(--navy); border-radius: 10px; padding: 8px; display: inline-flex; align-items: center; }
+.logo-prev.w { background: #fff; border: 1px solid var(--line); }
+.logo-prev img { height: 38px; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="toast" class="toast" hidden></div>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const CLASSES = ['7-A', '7-B', '8-A', '8-B', '9-A', '9-B', '10-A', '10-B', '11-A', '11-B'];
+let pass = sessionStorage.getItem('arca-admin') || '';
+let D = null, tab = 'umumiy', fCls = '', fQ = '', pzDay = 1;
+const ERR = { pass: "Parol notögri.", locked: "Juda köp notögri urinish. 15 daqiqadan keyin qayta urinib köring.", nopass: "Serverda ADMIN_PASSWORD sozlanmagan.", nodb: "Ma'lumotlar bazasi (Upstash) ulanmagan. Yöriqnomadagi 3-qadamni bajaring.", logo: "Rasm juda katta yoki formati notögri.", pz: "Savol (ikkala tilda) va kamida bitta javob kerak.", confirm: "Tasdiqlaş uçun TOZALASH deb yozing." };
+
+function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(t._t); t._t = setTimeout(() => (t.hidden = true), 2600); }
+async function call(action, extra = {}) {
+  const r = await fetch('/api?a=admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass, action, ...extra }) });
+  const j = await r.json().catch(() => ({ error: 'server' }));
+  if (!r.ok) throw new Error(ERR[j.error] || ('Xatolik: ' + (j.error || r.status)));
+  return j;
+}
+async function load() { D = await call('overview'); }
+async function act(action, extra, msg) {
+  try { await call(action, extra); await load(); render(); if (msg) toast(msg); }
+  catch (e) { toast(e.message); }
+}
+
+function loginView() {
+  $('#root').innerHTML = `<div class="card login"><h2>Admin panel</h2><p class="muted">Mirzo Uluğbek arçasi</p>
+  <form id="lf"><label for="pw">Parol</label><input type="password" id="pw" autocomplete="current-password"><p id="le" class="muted" style="color:var(--red)"></p><button class="b gold" type="submit">Kiriş</button></form></div>`;
+  $('#lf').onsubmit = async (e) => {
+    e.preventDefault(); pass = $('#pw').value;
+    try { await load(); sessionStorage.setItem('arca-admin', pass); render(); }
+    catch (err) { $('#le').textContent = err.message; }
+  };
+}
+
+const TABS = [['umumiy', 'Umumiy'], ['oquvchilar', 'Öquvçilar'], ['sinflar', 'Sinflar'], ['jumboqlar', 'Jumboqlar'], ['korinish', 'Körinish'], ['sertifikat', 'Sertifikat'], ['xavfli', 'Tozalaş']];
+function render() {
+  const ck = D.clock;
+  const dayTxt = ck.day < 1 ? 'Hali boşlanmagan' : ck.day > 14 ? 'Tugagan' : ck.day + '-kun ' + (ck.test ? '(sinov rejimi)' : '');
+  $('#root').innerHTML = `<header><div><h1>Mirzo Uluğbek arçasi — admin</h1><div class="s">${esc(dayTxt)} · ${D.users.length} öquvçi · baza: ${D.db === 'redis' ? 'Upstash' : '<b style="color:#ffb3aa">xotira (sinov)</b>'}</div></div>
+    <div class="row"><a class="b ghost" style="color:#f4ecd8;border-color:#22365f;display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:10px;text-decoration:none;font-weight:800" href="/" target="_blank">Saytni oçiş</a><button class="b sm ghost" id="rf" style="color:#f4ecd8;border-color:#22365f">Yangilaş</button><button class="b sm ghost" id="lo" style="color:#f4ecd8;border-color:#22365f">Çiqiş</button></div></header>
+    <nav class="tabs" role="tablist">${TABS.map(([k, v]) => `<button role="tab" data-t="${k}" aria-selected="${tab === k}">${v}</button>`).join('')}</nav>
+    <main id="m"></main>`;
+  document.querySelectorAll('nav.tabs button').forEach((b) => (b.onclick = () => { tab = b.dataset.t; render(); }));
+  $('#rf').onclick = async () => { await load(); render(); toast('Yangilandi'); };
+  $('#lo').onclick = () => { sessionStorage.removeItem('arca-admin'); pass = ''; loginView(); };
+  ({ umumiy: tUmumiy, oquvchilar: tOquv, sinflar: tSinf, jumboqlar: tJumboq, korinish: tLook, sertifikat: tCert, xavfli: tReset })[tab]();
+}
+
+function tUmumiy() {
+  const c = D.cfg;
+  const tot = D.users.length, cap = CLASSES.reduce((s, k) => s + c.classes[k].size, 0);
+  $('#m').innerHTML = `
+  <div class="grid">
+    <div class="kpi"><b>${tot} / ${cap}</b><span class="muted">röyxatdan ötgan öquvçi</span></div>
+    <div class="kpi"><b>${D.upto}</b><span class="muted">natijasi e'lon qilingan kun</span></div>
+    <div class="kpi"><b>${D.days.filter((d) => d.ok >= c.threshold && d.d <= D.upto).length + (c.final ? 1 : 0)} / 15</b><span class="muted">osmonda yongan yulduz</span></div>
+    <div class="kpi"><b>${c.final ? 'Ha' : 'Yöq'}</b><span class="muted">final e'lon qilinganmi</span></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h2>Kunlar</h2><div class="scroll"><table><thead><tr><th>Kun</th><th>Sana</th><th>Javob bergan</th><th>Tögri</th><th>Yulduz</th></tr></thead><tbody>
+  ${D.days.map((d) => `<tr><td>${d.d}</td><td>${11 + d.d}-dekabr</td><td class="n">${d.answered}</td><td class="n">${d.ok}</td><td>${d.d <= D.upto ? (d.ok >= c.threshold ? '<span class="pill ok">yondi</span>' : '<span class="pill no">yonmadi</span>') : (d.d === D.clock.day ? '<span class="pill warn">bugun</span>' : '—')}</td></tr>`).join('')}
+  </tbody></table></div></div>
+  <div class="card"><h2>Qoidalar</h2><div class="two">
+    <div><label for="th">Yulduz yonişi uçun kunlik tögri javoblar soni</label><input type="number" id="th" min="1" value="${c.threshold}"></div>
+    <div><label for="gt">«Oltin şar» oladigan birinçi tögri javoblar soni</label><input type="number" id="gt" min="1" value="${c.goldTop}"></div>
+  </div><div class="row" style="margin-top:12px"><button class="b" id="sv1">Saqlaş</button></div></div>
+  <div class="card"><h2>Boşqaruv</h2>
+    <div class="row"><button class="b ${c.paused ? 'gold' : 'ghost'}" id="ps">${c.paused ? 'Jumboqlarni davom ettiriş' : 'Jumboqlarni vaqtinça töxtatiş'}</button>
+    <button class="b ${c.final ? 'ghost' : 'gold'}" id="fn">${c.final ? 'Final e\'lonini bekor qiliş' : 'Finalni e\'lon qiliş'}</button></div>
+    <p class="muted">Final e'lon qilinganda javob qabul qiliş töxtaydi, cöqqidagi yulduz yonadi va ğoliblar bosh sahifada körsatiladi.</p>
+    <h3>Sinov rejimi</h3><p class="muted">Tanlov boşlanişidan oldin saytni sinab köriş uçun kunni qölda tanlang. Sinovdan keyin «Tozalaş» bölimida barça sinov ma'lumotlarini öçiring va sinov rejimini öçiring.</p>
+    <div class="row"><select id="td" style="width:200px"><option value="">Öçiq (haqiqiy vaqt)</option>${Array.from({ length: 14 }, (_, i) => `<option value="${i + 1}" ${c.testDay === i + 1 ? 'selected' : ''}>${i + 1}-kun (${12 + i}-dekabr)</option>`).join('')}</select><button class="b" id="sv2">Qöllaş</button></div>
+  </div>`;
+  $('#sv1').onclick = () => act('setCfg', { cfg: { threshold: $('#th').value, goldTop: $('#gt').value } }, 'Saqlandi');
+  $('#ps').onclick = () => act('setCfg', { cfg: { paused: !c.paused } }, 'Saqlandi');
+  $('#fn').onclick = () => { if (c.final || confirmBox('Finalni e\'lon qilasizmi? Javob qabul qiliş töxtaydi.')) act('setCfg', { cfg: { final: !c.final } }, 'Saqlandi'); };
+  $('#sv2').onclick = () => act('setCfg', { cfg: { testDay: $('#td').value || null } }, 'Saqlandi');
+}
+// Brauzer confirm() ishlamasligi mumkin bo'lgan muhitlar uchun oddiy tasdiq
+function confirmBox(msg) { try { return window.confirm(msg); } catch { return true; } }
+
+function tOquv() {
+  const list = D.users.filter((u) => (!fCls || u.cls === fCls) && (!fQ || (u.name + ' ' + u.wish).toLowerCase().includes(fQ.toLowerCase())));
+  $('#m').innerHTML = `<div class="card"><h2>Öquvçilar va tilaklar</h2>
+    <div class="row"><select id="fc" style="width:140px"><option value="">Barça sinflar</option>${CLASSES.map((c) => `<option ${fCls === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+    <input type="text" id="fq" placeholder="Ism yoki tilak böyiça qidiriş" value="${esc(fQ)}" style="max-width:320px"><span class="muted">${list.length} ta</span>
+    <button class="b sm ghost" id="csv">CSV yuklab oliş</button></div>
+    <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Ism</th><th>Sinf</th><th>Tilak</th><th>Ball</th><th>Topgan</th><th>Kod</th><th></th></tr></thead><tbody>
+    ${list.map((u) => `<tr data-id="${esc(u.id)}"><td><b>${esc(u.name)}</b></td><td>${esc(u.cls)}</td><td class="${u.hidden ? 'hid' : ''}">${esc(u.wish)}</td><td class="n">${u.pts}</td><td class="n">${u.solved}</td><td><code>${esc(u.code)}</code></td>
+      <td style="white-space:nowrap"><button class="b sm ghost" data-a="hide">${u.hidden ? 'Körsatiş' : 'Yaşiriş'}</button> <button class="b sm ghost" data-a="ed">Tahrir</button> <button class="b sm red" data-a="del">Öçiriş</button></td></tr>`).join('')}
+    </tbody></table></div><p class="muted">«Yaşiriş» — tilak arçada körinmaydi, öquvçi qoladi. «Öçiriş» — öquvçi va uning öyinçoği butunlay öçadi, sinfda joy boşaydi. Kod — öquvçi boşqa telefondan kiriş uçun işlatadi (unutsa, shu yerdan aytib bering).</p></div>`;
+  $('#fc').onchange = (e) => { fCls = e.target.value; tOquv(); };
+  $('#fq').oninput = (e) => { fQ = e.target.value; const pos = e.target.selectionStart; tOquv(); const f = $('#fq'); f.focus(); f.setSelectionRange(pos, pos); };
+  $('#csv').onclick = () => {
+    const rows = [['Ism', 'Sinf', 'Tilak', 'Ball', 'Topgan', 'Oltin', 'Kod']].concat(D.users.map((u) => [u.name, u.cls, u.wish, u.pts, u.solved, u.gold, u.code]));
+    const csv = '﻿' + rows.map((r) => r.map((x) => '"' + String(x).replace(/"/g, '""') + '"').join(',')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'arca-oquvchilar.csv'; a.click();
+  };
+  document.querySelectorAll('tr[data-id] button').forEach((b) => (b.onclick = () => {
+    const id = b.closest('tr').dataset.id; const u = D.users.find((x) => x.id === id);
+    if (b.dataset.a === 'hide') act('setUser', { id, hidden: !u.hidden }, 'Saqlandi');
+    if (b.dataset.a === 'del' && confirmBox(u.name + ' (' + u.cls + ') öçirilsinmi?')) act('deleteUser', { id }, 'Öçirildi');
+    if (b.dataset.a === 'ed') {
+      const tr = b.closest('tr');
+      tr.innerHTML = `<td colspan="7"><div class="two"><div><label>Ism</label><input type="text" class="en" value="${esc(u.name)}"></div><div><label>Tilak</label><input type="text" class="ew" maxlength="80" value="${esc(u.wish)}"></div></div>
+        <div class="row" style="margin-top:8px"><button class="b sm" data-s>Saqlaş</button><button class="b sm ghost" data-c>Bekor</button></div></td>`;
+      tr.querySelector('[data-c]').onclick = tOquv;
+      tr.querySelector('[data-s]').onclick = () => act('setUser', { id, name: tr.querySelector('.en').value, wish: tr.querySelector('.ew').value }, 'Saqlandi');
+    }
+  }));
+}
+
+function tSinf() {
+  const c = D.cfg;
+  const cnt = Object.fromEntries(CLASSES.map((k) => [k, D.users.filter((u) => u.cls === k).length]));
+  $('#m').innerHTML = `<div class="card"><h2>Sinflar</h2><p class="muted">Öquvçilar soni — sinfdagi joylar soni. Shuncha öquvçi röyxatdan ötgaç, röyxat yopiladi. Sinf reytingi ham shu songa bölib hisoblanadi (bir öquvçiga örtaça ball).</p>
+  <div class="scroll"><table><thead><tr><th>Sinf</th><th>Sinf rahbari</th><th>Öquvçilar soni</th><th>Röyxatdan ötgan</th></tr></thead><tbody>
+  ${CLASSES.map((k) => `<tr><td><b>${k}</b></td><td><input type="text" data-t="${k}" value="${esc(c.classes[k].teacher)}"></td><td style="width:120px"><input type="number" min="1" max="60" data-s="${k}" value="${c.classes[k].size}"></td>
+    <td class="n">${cnt[k]} ${cnt[k] >= c.classes[k].size ? '<span class="pill warn">töldi</span>' : ''}</td></tr>`).join('')}
+  </tbody></table></div><div class="row" style="margin-top:12px"><button class="b" id="sv">Saqlaş</button></div></div>`;
+  $('#sv').onclick = () => {
+    const classes = {};
+    CLASSES.forEach((k) => { classes[k] = { teacher: $(`[data-t="${k}"]`).value, size: $(`[data-s="${k}"]`).value }; });
+    act('setCfg', { cfg: { classes } }, 'Saqlandi');
+  };
+}
+
+function tJumboq() {
+  const day = D.puzzles[pzDay - 1];
+  $('#m').innerHTML = `<div class="card"><h2>Jumboqlar</h2>
+    <div class="row"><label for="dsel" style="margin:0">Kun</label><select id="dsel" style="width:240px">${D.puzzles.map((p) => `<option value="${p.d}" ${p.d === pzDay ? 'selected' : ''}>${p.d}-kun · ${11 + p.d}-dekabr · ${esc(p.cat.uz)}</option>`).join('')}</select>
+    <button class="b sm ghost" id="rg">Shu kun javoblarini qayta tekşiriş</button></div>
+    <p class="muted">Javob variantlarini har birini yangi qatorga yozing. Katta-kiçik harf, ö/o', ş/sh, kirill/lotin farqi hisobga olinmaydi; 6 harfdan uzun sözlarda bitta harf xatosi keçiriladi. Javoblar tuzatilsa, «qayta tekşiriş» tugmasini bosing — ballar qayta hisoblanadi.</p>
+    ${[7, 8, 9, 10, 11].map((g) => { const p = day.g[g]; return `<div class="pz" data-g="${g}"><div class="h"><b>${g}-sinf ${p.edited ? '<span class="pill warn">tahrirlangan</span>' : ''}</b>
+      <div class="row"><button class="b sm" data-s>Saqlaş</button>${p.edited ? '<button class="b sm ghost" data-r>Asl holiga qaytariş</button>' : ''}</div></div>
+      <div class="two"><div><label>Savol (A sinflar, özbekça)</label><textarea rows="3" data-f="quz">${esc(p.q.uz)}</textarea></div><div><label>Savol (B sinflar, rusça)</label><textarea rows="3" data-f="qru">${esc(p.q.ru)}</textarea></div>
+      <div><label>Körsatiladigan tögri javob (uz)</label><input type="text" data-f="suz" value="${esc(p.show.uz)}"></div><div><label>Körsatiladigan tögri javob (ru)</label><input type="text" data-f="sru" value="${esc(p.show.ru)}"></div>
+      <div><label>Ishora (uz)</label><input type="text" data-f="huz" value="${esc(p.hint.uz)}"></div><div><label>Ishora (ru)</label><input type="text" data-f="hru" value="${esc(p.hint.ru)}"></div></div>
+      <label>Qabul qilinadigan javoblar (har biri yangi qatorda)</label><textarea rows="3" data-f="a">${esc(p.a.join('\n'))}</textarea></div>`; }).join('')}
+  </div>`;
+  $('#dsel').onchange = (e) => { pzDay = Number(e.target.value); tJumboq(); };
+  $('#rg').onclick = async () => { try { const r = await call('regrade', { day: pzDay }); await load(); render(); toast(`Qayta tekşirildi: ${r.correct} ta tögri`); } catch (e) { toast(e.message); } };
+  document.querySelectorAll('.pz').forEach((box) => {
+    const g = Number(box.dataset.g); const f = (k) => box.querySelector(`[data-f="${k}"]`).value;
+    box.querySelector('[data-s]').onclick = () => act('setPuzzle', { day: pzDay, grade: g, p: { q: { uz: f('quz'), ru: f('qru') }, show: { uz: f('suz'), ru: f('sru') }, hint: { uz: f('huz'), ru: f('hru') }, a: f('a').split('\n') } }, 'Saqlandi');
+    const r = box.querySelector('[data-r]'); if (r) r.onclick = () => act('setPuzzle', { day: pzDay, grade: g, reset: true }, 'Asl holiga qaytarildi');
+  });
+}
+
+function tLook() {
+  const lk = D.cfg.look;
+  const site = lk.logoSite ? '/api?a=logo&s=site&v=' + lk.logoSite : '/logo-light.png';
+  const cert = lk.logoCert ? '/api?a=logo&s=cert&v=' + lk.logoCert : '/logo.png';
+  $('#m').innerHTML = `<div class="card"><h2>Ranglar</h2><div class="row">
+    <div><label for="cg">Asosiy (oltin)</label><input type="color" id="cg" value="${lk.gold}"></div>
+    <div><label for="ct">Qöşimça (firuza)</label><input type="color" id="ct" value="${lk.teal}"></div>
+    <div><label for="cb">Fon (tungi osmon)</label><input type="color" id="cb" value="${lk.bg}"></div>
+    <div style="align-self:flex-end"><button class="b ghost sm" id="cdef">Asl ranglar</button></div></div></div>
+  <div class="card"><h2>Yozuvlar</h2><div class="two">
+    <div><label>Sarlavha (uz)</label><input type="text" id="tu" maxlength="60" value="${esc(lk.title.uz)}"></div><div><label>Sarlavha (ru)</label><input type="text" id="tr" maxlength="60" value="${esc(lk.title.ru)}"></div>
+    <div><label>Maktab nomi — sertifikatda (uz)</label><input type="text" id="su" maxlength="100" value="${esc(lk.sub.uz)}"></div><div><label>Maktab nomi — sertifikatda (ru)</label><input type="text" id="sr" maxlength="100" value="${esc(lk.sub.ru)}"></div>
+    <div><label>E'lon — sahifa tepasida (uz), böş qolsa körinmaydi</label><textarea id="nu" rows="2" maxlength="240">${esc(lk.notice.uz)}</textarea></div><div><label>E'lon (ru)</label><textarea id="nr" rows="2" maxlength="240">${esc(lk.notice.ru)}</textarea></div>
+  </div><div class="row" style="margin-top:12px"><button class="b" id="sv">Ranglar va yozuvlarni saqlaş</button></div></div>
+  <div class="card"><h2>Maktab logosi</h2><p class="muted">PNG (shaffof fonli), JPG yoki SVG. Sayt tepasidagi logo tungi fonda turadi — och rangli variant yuklang. Sertifikatdagi logo oq qoğozda turadi.</p>
+    <div class="two"><div><label>Sayt tepasida</label><div class="logo-prev"><img src="${site}" alt=""></div><div class="row" style="margin-top:8px"><input type="file" id="ls" accept="image/png,image/jpeg,image/svg+xml,image/webp">${lk.logoSite ? '<button class="b sm ghost" id="lsr">Asl logoga qaytariş</button>' : ''}</div></div>
+    <div><label>Sertifikatda</label><div class="logo-prev w"><img src="${cert}" alt=""></div><div class="row" style="margin-top:8px"><input type="file" id="lc" accept="image/png,image/jpeg,image/svg+xml,image/webp">${lk.logoCert ? '<button class="b sm ghost" id="lcr">Asl logoga qaytariş</button>' : ''}</div></div></div></div>`;
+  $('#cdef').onclick = () => { $('#cg').value = '#f0c35a'; $('#ct').value = '#2bb3c0'; $('#cb').value = '#0a1633'; };
+  $('#sv').onclick = () => act('setCfg', { cfg: { look: { gold: $('#cg').value, teal: $('#ct').value, bg: $('#cb').value, title: { uz: $('#tu').value, ru: $('#tr').value }, sub: { uz: $('#su').value, ru: $('#sr').value }, notice: { uz: $('#nu').value, ru: $('#nr').value } } } }, 'Saqlandi');
+  const up = (inp, slot) => inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    let data;
+    if (f.type === 'image/svg+xml') data = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); });
+    else data = await shrink(f, 640);
+    act('setLogo', { slot, logo: data }, 'Logo yuklandi');
+  };
+  up($('#ls'), 'site'); up($('#lc'), 'cert');
+  if ($('#lsr')) $('#lsr').onclick = () => act('setLogo', { slot: 'site', logo: null }, 'Asl logo');
+  if ($('#lcr')) $('#lcr').onclick = () => act('setLogo', { slot: 'cert', logo: null }, 'Asl logo');
+}
+function shrink(file, maxW) {
+  return new Promise((res, rej) => {
+    const img = new Image(); img.onload = () => {
+      const k = Math.min(1, maxW / img.width); const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/png'));
+    }; img.onerror = rej; img.src = URL.createObjectURL(file);
+  });
+}
+
+function tCert() {
+  const byCls = CLASSES.map((k) => {
+    const us = D.users.filter((u) => u.cls === k); const pts = us.reduce((s, u) => s + u.pts, 0);
+    return { c: k, t: D.cfg.classes[k].teacher, avg: Math.round((pts / D.cfg.classes[k].size) * 10) / 10 };
+  }).sort((a, b) => b.avg - a.avg);
+  const pupils = [...D.users].sort((a, b) => b.pts - a.pts || b.solved - a.solved);
+  $('#m').innerHTML = `<div class="card"><h2>Sertifikatlar</h2><p class="muted">Kimlarga sertifikat berilişini belgilang. A sinflarga özbekça, B sinflarga rusça sertifikat çiqadi. «Tayyorlaş» bosilganda yangi oynada A4 sahifalar oçiladi — u yerdan çop eting yoki PDF qilib saqlang.</p>
+    <div class="two"><div><label for="cd">Sana</label><input type="text" id="cd" value="25-dekabr 2026-yil"></div><div><label for="cdir">Direktor (imzo uçun)</label><input type="text" id="cdir" placeholder="F.I.Sh."></div></div>
+    <h3>Sinflar</h3><div class="scroll"><table><thead><tr><th></th><th>Örin</th><th>Sinf</th><th>Rahbar</th><th>Örtaça ball</th></tr></thead><tbody>
+    ${byCls.map((c, i) => `<tr><td><input type="checkbox" data-c="${c.c}" ${i === 0 ? 'checked' : ''}></td><td class="n">${i + 1}</td><td><b>${c.c}</b></td><td>${esc(c.t)}</td><td class="n">${c.avg}</td></tr>`).join('')}</tbody></table></div>
+    <h3>Öquvçilar</h3><div class="scroll" style="max-height:420px;overflow:auto"><table><thead><tr><th></th><th>Örin</th><th>Ism</th><th>Sinf</th><th>Ball</th><th>Topgan</th></tr></thead><tbody>
+    ${pupils.map((u, i) => `<tr><td><input type="checkbox" data-u="${esc(u.id)}" ${i < 10 ? 'checked' : ''}></td><td class="n">${i + 1}</td><td>${esc(u.name)}</td><td>${esc(u.cls)}</td><td class="n">${u.pts}</td><td class="n">${u.solved}</td></tr>`).join('')}</tbody></table></div>
+    <div class="row" style="margin-top:12px"><button class="b gold" id="mk">Sertifikatlarni tayyorlaş</button></div></div>`;
+  $('#mk').onclick = () => {
+    const items = [];
+    document.querySelectorAll('[data-c]:checked').forEach((x) => { const i = byCls.findIndex((c) => c.c === x.dataset.c); items.push({ kind: 'cls', place: i + 1, cls: byCls[i].c, teacher: byCls[i].t, pts: byCls[i].avg }); });
+    document.querySelectorAll('[data-u]:checked').forEach((x) => { const i = pupils.findIndex((u) => u.id === x.dataset.u); const u = pupils[i]; items.push({ kind: 'pup', place: i + 1, name: u.name, cls: u.cls, pts: u.pts, solved: u.solved }); });
+    if (!items.length) return toast('Hech kim tanlanmagan');
+    const lk = D.cfg.look;
+    const data = { items, date: $('#cd').value, director: $('#cdir').value, sub: lk.sub, title: lk.title, logo: lk.logoCert ? '/api?a=logo&s=cert&v=' + lk.logoCert : '/logo.png' };
+    try { localStorage.setItem('arca:cert', JSON.stringify(data)); } catch { /* yo'q */ }
+    window.open('/sertifikat.html', '_blank');
+  };
+}
+
+function tReset() {
+  $('#m').innerHTML = `<div class="card"><h2>Barça ma'lumotlarni tozalaş</h2>
+    <p>Barça öquvçilar, javoblar va öyinçoqlar öçiriladi. Sozlamalar (ranglar, logo, sinflar, tahrirlangan jumboqlar) saqlanib qoladi. Sinov rejimi öçiriladi.</p>
+    <p class="muted">Sinovdan keyin, tanlov boşlanişidan oldin (11-dekabr) işlating. Bu amalni ortga qaytarib bölmaydi.</p>
+    <label for="cf">Tasdiqlaş uçun <b>TOZALASH</b> deb yozing</label><input type="text" id="cf" style="max-width:240px">
+    <div class="row" style="margin-top:12px"><button class="b red" id="go">Hammasini öçiriş</button></div></div>`;
+  $('#go').onclick = () => act('reset', { confirm: $('#cf').value.trim().toUpperCase() }, 'Tozalandi');
+}
+
+(async () => {
+  if (!pass) return loginView();
+  try { await load(); render(); } catch { sessionStorage.removeItem('arca-admin'); pass = ''; loginView(); }
+})();
+}
+</script>
+</body>
+</html>
