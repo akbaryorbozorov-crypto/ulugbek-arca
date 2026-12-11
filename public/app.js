@@ -122,6 +122,8 @@ async function api(a, body, q = {}) {
   return j;
 }
 const contact = () => (S && S.look && S.look.contact && S.look.contact[L]) || '';
+// @username → bosiladigan Telegram havolasi (matn avval xavfsiz qilinadi)
+const tgLink = (txt) => esc(txt).replace(/(?:https?:\/\/)?t\.me\/([A-Za-z0-9_]{5,32})|@([A-Za-z0-9_]{5,32})/g, (m, a, b) => `<a href="https://t.me/${a || b}" target="_blank" rel="noopener">@${a || b}</a>`);
 const errText = (e) => {
   const m = t().err[e.message] || t().err.server;
   return (e.message === 'pin' || e.message === 'pinlock') && contact() ? m + ' ' + contact() : m;
@@ -352,7 +354,7 @@ function vJoin() {
     <p id="backT" class="ok" hidden>${esc(t().backT)}</p>
     <div id="jerr" class="err" hidden></div>
     <button class="cta" type="submit" id="jbtn">${esc(t().hang)}</button>
-    ${contact() ? `<p class="small center">${esc(t().helpT)} ${esc(contact())}</p>` : ''}
+    ${contact() ? `<p class="small center">${esc(t().helpT)} ${tgLink(contact())}</p>` : ''}
   </form>`;
 }
 function bindJoin() {
@@ -392,7 +394,7 @@ function bindJoin() {
       welcome = r.back ? 'back' : 'new';
       await loadState(); await loadPuzzle();
       go('men');
-    } catch (err) { er.textContent = errText(err); er.hidden = false; btn.disabled = false; }
+    } catch (err) { er.innerHTML = tgLink(errText(err)); er.hidden = false; btn.disabled = false; }
   });
 }
 
@@ -542,7 +544,7 @@ function vMen() {
     return `<span class="${cls}" title="${esc(x.dateOf(i + 1))}">${i + 1}</span>`;
   }).join('') + '</div>';
   h += `<div class="box"><p class="k">${esc(x.myWish)}</p><p>«${esc(m.wish)}»</p>${m.hidden ? `<p class="small">${esc(x.wishHidden)}</p>` : ''}</div>`;
-  h += `<div class="box"><p class="small" style="margin:0">${esc(x.otherDev)}</p>${contact() ? `<p class="small" style="margin-top:6px">${esc(x.helpT)} ${esc(contact())}</p>` : ''}</div>`;
+  h += `<div class="box"><p class="small" style="margin:0">${esc(x.otherDev)}</p>${contact() ? `<p class="small" style="margin-top:6px">${esc(x.helpT)} ${tgLink(contact())}</p>` : ''}</div>`;
   h += `<div class="band" style="margin-top:16px"><button class="cta ghost" id="out" type="button">${esc(x.logout)}</button><div id="outQ" class="box" hidden style="margin:10px 0 0"><p>${esc(x.logoutQ)}</p><div style="display:flex;gap:8px;margin-top:10px"><button class="cta" id="outY" type="button">${esc(x.yes)}</button><button class="cta ghost" id="outN" type="button">${esc(x.no)}</button></div></div></div>`;
   return h;
 }
