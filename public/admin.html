@@ -251,7 +251,7 @@ function tCert() {
   }).sort((a, b) => b.avg - a.avg);
   const pupils = [...D.users].sort((a, b) => b.pts - a.pts || b.solved - a.solved);
   $('#m').innerHTML = `<div class="card"><h2>Sertifikatlar</h2><p class="muted">Kimlarga sertifikat berilişini belgilang. A sinflarga özbekça, B sinflarga rusça sertifikat çiqadi. «Tayyorlaş» bosilganda yangi oynada A4 sahifalar oçiladi — u yerdan çop eting yoki PDF qilib saqlang.</p>
-    <div class="two"><div><label for="cd">Sana</label><input type="text" id="cd" value="25-dekabr 2026-yil"></div><div><label for="cdir">Direktor (imzo uçun)</label><input type="text" id="cdir" placeholder="F.I.Sh."></div></div>
+    <div class="two"><div><label for="cd">Sana</label><input type="text" id="cd" value="25-dekabr 2026-yil"></div><div><label for="crole">Imzo çekuvçining lavozimi</label><input type="text" id="crole" value="Direktor örinbosari"></div><div><label for="cdir">Imzo çekuvçi (F.I.Sh.)</label><input type="text" id="cdir" placeholder="F.I.Sh."></div></div>
     <h3>Sinflar</h3><div class="scroll"><table><thead><tr><th></th><th>Örin</th><th>Sinf</th><th>Rahbar</th><th>Örtaça ball</th></tr></thead><tbody>
     ${byCls.map((c, i) => `<tr><td><input type="checkbox" data-c="${c.c}" ${i === 0 ? 'checked' : ''}></td><td class="n">${i + 1}</td><td><b>${c.c}</b></td><td>${esc(c.t)}</td><td class="n">${c.avg}</td></tr>`).join('')}</tbody></table></div>
     <h3>Öquvçilar</h3><div class="scroll" style="max-height:420px;overflow:auto"><table><thead><tr><th></th><th>Örin</th><th>Ism</th><th>Sinf</th><th>Ball</th><th>Topgan</th></tr></thead><tbody>
@@ -263,7 +263,7 @@ function tCert() {
     document.querySelectorAll('[data-u]:checked').forEach((x) => { const i = pupils.findIndex((u) => u.id === x.dataset.u); const u = pupils[i]; items.push({ kind: 'pup', place: i + 1, name: u.name, cls: u.cls, pts: u.pts, solved: u.solved }); });
     if (!items.length) return toast('Hech kim tanlanmagan');
     const lk = D.cfg.look;
-    const data = { items, date: $('#cd').value, director: $('#cdir').value, sub: lk.sub, title: lk.title, logo: lk.logoCert ? '/api?a=logo&s=cert&v=' + lk.logoCert : '/logo.png' };
+    const data = { items, date: $('#cd').value, director: $('#cdir').value, role: $('#crole').value, sub: lk.sub, title: lk.title, logo: lk.logoCert ? '/api?a=logo&s=cert&v=' + lk.logoCert : '/logo.png' };
     try { localStorage.setItem('arca:cert', JSON.stringify(data)); } catch { /* yo'q */ }
     window.open('/sertifikat.html', '_blank');
   };
