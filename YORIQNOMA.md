@@ -47,19 +47,33 @@ Bu ataylab qilingan: aks holda öquvçilarning javoblari yöqolib ketişi mumkin
    Bu sinov ma'lumotlarini öçiradi va sinov rejimini öçiradi.
    Buni **12-dekabr soat 08:00 dan oldin** albatta bajaring.
 
+## 5a. PIN-kodlarni tarqatiş (12-dekabrgaça)
+
+1. **Admin → PIN-kodlar → «Barça sinflar varaqlarini çop etiş»**. Har sinf uçun bitta A4 varaq çiqadi.
+2. Qatorlarni qirqing (har birida öquvçining F.I.Sh., PIN-kodi va qisqa yöriqnoma) va sinf rahbarlariga bering.
+3. Öquvçi saytda: sinfini → ismini tanlaydi → PIN-kodni yozadi → tilagini yozadi. Boşqa telefondan ham shu tartibda kiradi (5 tagaça qurilma).
+4. Yangi öquvçi kelsa yoki ism xato bölsa — **Admin → Sinflar** bölimida röyxatni tuzating, keyin **PIN-kodlar**dan shu sinf varağini qayta çop eting.
+5. PIN-kod begona qölga tuşsa — shu sinf uçun **«PIN-kodlarni yangilaş»** va varaqni qayta tarqating.
+
 ## 6. Tanlov davomida
 
 - **Har kuni ertalab** Telegram kanalga havola tasşang: `https://ulugbek-arca.vercel.app`.
   Ulaşganda chiroyli rasm (arça va sarlavha) avtomatik çiqadi.
-- **Admin → Öquvçilar**: yomon tilak örtib ketsa «Yaşiriş», soxta öquvçi bölsa «Öçiriş».
-  Öquvçi kiriş kodini unutsa, kodi shu jadvalda turadi.
+- **Admin → Öquvçilar**: yomon tilak örtib ketsa «Yaşiriş». PIN-kodini unutsa — **PIN-kodlar** bölimida bor.
+- **Admin → Shubhali**: juda tez berilgan tögri javoblar va bir sinfdagi bir xil notögri javoblar. Kerak bölsa javobni «Bekor qiliş».
 - **Admin → Jumboqlar**: savol yoki javobda xato topilsa, tuzating va **«Shu kun javoblarini qayta tekşiriş»** ni bosing. Ballar qayta hisoblanadi.
-- **Admin → Sinflar**: sinfga yangi öquvçi kelsa, sonini oşiring (sinf töldi deb belgilansa, röyxat yopiladi).
 - **Admin → Körinish**: ranglar, sarlavha, e'lon matni, logolar.
 - **Admin → Umumiy → «Jumboqlarni vaqtinça töxtatiş»**: favqulodda holatda javob qabul qilişni töxtatadi.
 
 ## 7. Final (25-dekabr)
 
+**Jonli final.** Har sinfdan ball böyiça eng yaxşi 1 öquvçi finalga çiqadi.
+1. **Admin → Final**: boşlaniş vaqtini (masalan 25-dekabr 14:00) va davomiyligini (10 daqiqa) belgilang. Savollarni ham shu yerda körib, özgartirişingiz mumkin.
+2. 25-dekabr ertalab **Finalçilar** jadvalini tekşiring. «teng» deb belgilangan sinflarda finalçini sinf rahbari bilan kelişib qölda tanlang.
+3. Finalçilarni belgilangan vaqtda bir xonaga yiğing. Ular öz telefonidan (yoki maktab kompyuteridan) saytga kirib, **Jumboq** bölimida 5 ta savolga javob beradi. Telefonlarni faqat sayt uçun işlatişlarini kuzating.
+4. Natijalar **Admin → Final → Natijalar** jadvalida. Tayyor bölganda **«Natijalarni saytda e'lon qiliş»**.
+
+**Umumiy yakun:**
 1. Oxirgi (14-) jumboq 25-dekabr soat 08:00 da oçiladi.
 2. Tantanali yakun vaqtida **Admin → Umumiy → «Finalni e'lon qiliş»** ni bosing.
    Javob qabul qiliş töxtaydi, 14-kun natijalari hisoblanadi, arça çöqqisidagi yulduz yonadi, bosh sahifada ğolib sinf va eng yaxşi öquvçilar çiqadi.
@@ -78,8 +92,10 @@ Bu ataylab qilingan: aks holda öquvçilarning javoblari yöqolib ketişi mumkin
 | Osmondagi yulduz | Kunda kamida 30 ta tögri javob yiğilsa yonadi (sonini adminda özgartiriş mumkin). 15-yulduz finalda yonadi |
 | Sinf reytingi | Sinfdagi barça ballar ÷ sinfdagi öquvçilar soni (adminda belgilangan son) |
 | Til | A sinflar — özbekça (yangi alifbo), B sinflar — rusça |
+| Variantlar | Sonli jumboqlarda har öquvçiga boşqa sonlar tuşadi — javobni çatga taşlaş foydasiz |
+| Halollik | Jumboqni oçişdan oldin «Javobni özim topaman» belgisi qöyiladi |
 
 ## Kompyuterda sinab köriş (ixtiyoriy)
 
 Node.js örnatilgan bölsa: `npm install`, keyin `npm run dev` → http://localhost:3000.
-Admin paroli: `sinov123`. Ma'lumotlar faqat xotirada saqlanadi.
+Admin paroli: `sinov123`. Ma'lumotlar faqat xotirada saqlanadi. PIN-kodlar admin panelda körinadi.

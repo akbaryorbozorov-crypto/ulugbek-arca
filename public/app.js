@@ -14,7 +14,9 @@ const T = {
     hung: (n) => `<b>${n}</b> öyinçoq osildi`, lead: (c) => `Yetakçi sinf: <b class="t">${c}</b>`,
     cta: 'Bugungi jumboq', ctaJoin: 'Arçaga qöşil', ctaSeen: 'Javob berilgan — natija ertaga',
     pts: (p, s) => `${p} ball · ${s} ta jumboq`, noWish: '',
-    joinT: 'Arçaga qöşil', joinLead: 'Ismingni yoz va sinfingni tanla — jumboqlar sinfingga mos keladi. Röyxatdan ötiş va parol kerak emas.',
+    joinT: 'Arçaga qöşil', joinLead: 'Sinfingni va ismingni tanla, sinf rahbaringdan olgan PIN-kodni yoz. Jumboqlar sinfingga mos keladi.',
+    pickL: 'Isming', pickPh: 'Röyxatdan tanla…', joinedMark: '(qöşilgan)', pinL: 'PIN-kod (sinf rahbaring bergan qoğozda)', pinPh: '4 ta raqam', backT: 'Sen allaqaçon qöşilgansan — PIN-kod bilan kir.', enter: 'Kiriş', pickCls: 'Avval sinfingni tanla',
+    pledge: 'Javobni özim topaman: hech kimdan sörmayman va internetdan qidirmayman.', otherDev: 'Boşqa telefondan kiriş uçun: sinfingni, ismingni tanla va PIN-kodingni yoz.',
     nameL: 'Ism va familiya', namePh: 'Masalan, Aziza Karimova', clsL: 'Sinfing', aHint: 'A sinflar — özbekça', bHint: 'B sinflar — на русском', fullS: 'töldi',
     wishL: 'Yangi yil tilaging', wishPh: 'Masalan: Hammaga omad va yaxşi baholar!', wishNote: 'Tilaging arçada hammaga körinadi',
     warn: 'Haqoratli yoki yomon söz bor tilak qabul qilinmaydi.', hang: 'Öyinçoqni osiş',
@@ -34,13 +36,14 @@ const T = {
     noneYet: 'Natijalar birinçi kun yopilgandan keyin (13-dekabr, 08:00) paydo böladi.', topT: 'Eng yaxşi öquvçilar', ball: 'ball', myPlace: (p, t) => `Sening öring: ${p} / ${t}`,
     menT: 'Mening sahifam', sPts: 'Ball', sSolved: 'Topilgan jumboq', sGold: 'Oltin şar', sStreak: 'Eng uzun seriya',
     codeT: 'Kiriş kodi', codeNote: 'Boşqa telefondan kiriş uçun shu kodni yoz. Uni hech kimga berma.', histT: 'Kunlar',
-    myWish: 'Tilaging', wishHidden: 'Admin tomonidan yaşirilgan', logout: 'Bu telefondan çiqiş', logoutQ: 'Kodingni yozib oldingmi? Çiqqandan keyin faqat kod bilan kira olasan.', yes: 'Ha, çiqiş', no: 'Yöq',
+    myWish: 'Tilaging', wishHidden: 'Admin tomonidan yaşirilgan', logout: 'Bu telefondan çiqiş', logoutQ: 'PIN-kodingni bilasanmi? Çiqqandan keyin faqat PIN-kod bilan kira olasan.', yes: 'Ha, çiqiş', no: 'Yöq',
     finalT: 'Natijalar e\'lon qilindi!', winCls: 'Ğolib sinf', winners: 'Eng yaxşi öquvçilar',
+    lvT: 'Jonli final', lvYou: 'Tabriklaymiz, sen sinfingdan finalga çiqding!', lvWhen: (d) => `Final ${d} da boşlanadi. Unga maktabda, sinf rahbaring körsatgan xonada qatnaşasan.`, lvStarts: 'Boşlanişiga:', lvLeft: 'Finalgaça qolgan vaqt:', lvRule: (n, m) => `${n} ta savol, ${m} daqiqa. Barça javoblarni yozib, bir marta yuborasan.`, lvSend: 'Final javoblarini yuboriş', lvSent: 'Final javoblaring qabul qilindi! Natijalar tez orada e\'lon qilinadi.', lvOver: 'Final yakunlandi.', lvRes: 'Jonli final natijalari', lvOf: (c, n) => `${c} / ${n}`,
     err: {
-      name: 'Ism va familiyani tögri yoz (faqat harflar).', badname: 'Ismda nomaqbul söz bor.', badwish: 'Tilagingda nomaqbul söz bor. Iltimos, boşqaça yoz.',
+      name: 'Ismingni röyxatdan tanla.', badname: 'Ismda nomaqbul söz bor.', badwish: 'Tilagingda nomaqbul söz bor. Iltimos, boşqaça yoz.',
       wish: 'Tilak yoz (kamida 3 ta harf).', full: 'Bu sinf töldi. Adminga murojaat qiling.', exists: 'Bu sinfda bu ism allaqaçon bor. Agar bu sen bölsang, pastda kiriş kodingni yoz.',
-      code: 'Kod notögri.', final: 'Tanlov yakunlangan.', net: 'Internet bilan muammo. Qayta urinib kör.', cls: 'Sinfingni tanla.', already: 'Bugun javob berib bölgansan.',
-      closed: 'Bu jumboq yopilgan.', late: 'Vaqt tugadi — javob qabul qilinmadi.', notopen: 'Avval jumboqni oç.', paused: 'Jumboqlar vaqtinça töxtatilgan.', empty: 'Javobni yoz.', auth: 'Qayta kiriş kerak.', nodb: 'Sayt hali sozlanmoqda. Birozdan keyin kiring.', server: 'Serverda xatolik. Birozdan keyin urinib kör.',
+      code: 'Kod notögri.', pin: 'PIN-kod notögri.', pinlock: 'Juda köp notögri urinish. 15 daqiqadan keyin qayta urinib kör.', final: 'Tanlov yakunlangan.', net: 'Internet bilan muammo. Qayta urinib kör.', cls: 'Sinfingni tanla.', already: 'Bugun javob berib bölgansan.',
+      closed: 'Bu jumboq yopilgan.', notfinalist: 'Sen finalçi emassan.', late: 'Vaqt tugadi — javob qabul qilinmadi.', notopen: 'Avval jumboqni oç.', paused: 'Jumboqlar vaqtinça töxtatilgan.', empty: 'Javobni yoz.', auth: 'Qayta kiriş kerak.', nodb: 'Sayt hali sozlanmoqda. Birozdan keyin kiring.', server: 'Serverda xatolik. Birozdan keyin urinib kör.',
     },
   },
   ru: {
@@ -53,7 +56,9 @@ const T = {
     hung: (n) => `<b>${n}</b> игрушек на ёлке`, lead: (c) => `Лидирует: <b class="t">${c}</b>`,
     cta: 'Задание дня', ctaJoin: 'Повесить игрушку', ctaSeen: 'Ответ отправлен — итог завтра',
     pts: (p, s) => `${p} баллов · решено ${s}`, noWish: '',
-    joinT: 'Присоединяйся', joinLead: 'Напиши имя и выбери класс — задания будут для твоего класса. Регистрация и пароль не нужны.',
+    joinT: 'Присоединяйся', joinLead: 'Выбери класс и своё имя, введи PIN-код с листочка от классного руководителя. Задания будут для твоего класса.',
+    pickL: 'Твоё имя', pickPh: 'Выбери из списка…', joinedMark: '(уже на ёлке)', pinL: 'PIN-код (на листочке от классного руководителя)', pinPh: '4 цифры', backT: 'Ты уже на ёлке — войди с PIN-кодом.', enter: 'Войти', pickCls: 'Сначала выбери класс',
+    pledge: 'Я найду ответ сам(а): ни у кого не спрошу и не буду искать в интернете.', otherDev: 'Чтобы войти с другого телефона: выбери класс, имя и введи PIN-код.',
     nameL: 'Имя и фамилия', namePh: 'Например, Азиза Каримова', clsL: 'Твой класс', aHint: 'A классы — özbekça', bHint: 'Б классы — на русском', fullS: 'мест нет',
     wishL: 'Новогоднее пожелание', wishPh: 'Например: Всем удачи и хороших оценок!', wishNote: 'Пожелание увидят все на ёлке',
     warn: 'Пожелания с грубыми или оскорбительными словами не принимаются.', hang: 'Повесить игрушку',
@@ -73,13 +78,14 @@ const T = {
     noneYet: 'Результаты появятся после закрытия первого дня (13 декабря, 08:00).', topT: 'Лучшие ученики', ball: 'балл.', myPlace: (p, t) => `Твоё место: ${p} / ${t}`,
     menT: 'Моя страница', sPts: 'Баллы', sSolved: 'Решено заданий', sGold: 'Золотые шары', sStreak: 'Лучшая серия',
     codeT: 'Код входа', codeNote: 'Введи этот код, чтобы войти с другого телефона. Никому его не давай.', histT: 'Дни',
-    myWish: 'Твоё пожелание', wishHidden: 'Скрыто администратором', logout: 'Выйти на этом телефоне', logoutQ: 'Ты записал(а) код? После выхода войти можно только по коду.', yes: 'Да, выйти', no: 'Нет',
+    myWish: 'Твоё пожелание', wishHidden: 'Скрыто администратором', logout: 'Выйти на этом телефоне', logoutQ: 'Ты помнишь PIN-код? После выхода войти можно только с PIN-кодом.', yes: 'Да, выйти', no: 'Нет',
     finalT: 'Итоги объявлены!', winCls: 'Класс-победитель', winners: 'Лучшие ученики',
+    lvT: 'Живой финал', lvYou: 'Поздравляем, ты вышел(ла) в финал от своего класса!', lvWhen: (d) => `Финал начнётся ${d}. Он проходит в школе, в кабинете, который укажет классный руководитель.`, lvStarts: 'До начала:', lvLeft: 'До конца финала:', lvRule: (n, m) => `${n} вопросов, ${m} минут. Заполни все ответы и отправь один раз.`, lvSend: 'Отправить ответы финала', lvSent: 'Ответы финала приняты! Итоги скоро объявят.', lvOver: 'Финал завершён.', lvRes: 'Итоги живого финала', lvOf: (c, n) => `${c} / ${n}`,
     err: {
-      name: 'Правильно напиши имя и фамилию (только буквы).', badname: 'В имени недопустимое слово.', badwish: 'В пожелании недопустимое слово. Напиши, пожалуйста, иначе.',
+      name: 'Выбери своё имя из списка.', badname: 'В имени недопустимое слово.', badwish: 'В пожелании недопустимое слово. Напиши, пожалуйста, иначе.',
       wish: 'Напиши пожелание (не меньше 3 букв).', full: 'В этом классе больше нет мест. Обратитесь к администратору.', exists: 'В этом классе уже есть такое имя. Если это ты — введи код входа ниже.',
-      code: 'Неверный код.', final: 'Конкурс завершён.', net: 'Проблема с интернетом. Попробуй ещё раз.', cls: 'Выбери класс.', already: 'Сегодня ты уже ответил(а).',
-      closed: 'Задание закрыто.', late: 'Время вышло — ответ не принят.', notopen: 'Сначала открой задание.', paused: 'Задания временно приостановлены.', empty: 'Напиши ответ.', auth: 'Нужно войти заново.', nodb: 'Сайт ещё настраивается. Зайди чуть позже.', server: 'Ошибка сервера. Попробуй чуть позже.',
+      code: 'Неверный код.', pin: 'Неверный PIN-код.', pinlock: 'Слишком много неверных попыток. Попробуй через 15 минут.', final: 'Конкурс завершён.', net: 'Проблема с интернетом. Попробуй ещё раз.', cls: 'Выбери класс.', already: 'Сегодня ты уже ответил(а).',
+      closed: 'Задание закрыто.', notfinalist: 'Ты не финалист.', late: 'Время вышло — ответ не принят.', notopen: 'Сначала открой задание.', paused: 'Задания временно приостановлены.', empty: 'Напиши ответ.', auth: 'Нужно войти заново.', nodb: 'Сайт ещё настраивается. Зайди чуть позже.', server: 'Ошибка сервера. Попробуй чуть позже.',
     },
   },
 };
@@ -124,7 +130,11 @@ async function loadState() {
   if (me && !S.me) { store.del('me'); me = null; }
   applyLook();
 }
-async function loadPuzzle() { P = me ? await api('puzzle', null, { id: me.id, tok: me.tok }) : null; }
+let LV = null;
+async function loadPuzzle() {
+  P = me ? await api('puzzle', null, { id: me.id, tok: me.tok }) : null;
+  LV = me && S && S.me && S.me.finalist ? await api('live', null, { id: me.id, tok: me.tok }).catch(() => null) : null;
+}
 
 function applyLook() {
   const lk = S.look || {};
@@ -292,6 +302,11 @@ function vArca() {
       <p class="small" style="margin-top:12px">${esc(t().winners)}</p>
       <ol>${S.top.slice(0, 3).map((p) => `<li><b>${esc(p.n)}</b> · ${esc(p.c)} · ${p.p} ${esc(t().ball)}</li>`).join('')}</ol></section>`;
   }
+  if (S.live && S.live.published && S.live.results && S.live.results.length) {
+    fin += `<section class="final"><h3>★ ${esc(t().lvRes)}</h3><ol>${S.live.results.slice(0, 10).map((r) => `<li><b>${esc(r.n)}</b> · ${esc(r.c)} · ${esc(t().lvOf(r.correct, 5))}</li>`).join('')}</ol></section>`;
+  } else if (S.me && S.me.finalist && !S.final) {
+    fin += `<section class="final"><h3>★ ${esc(t().lvT)}</h3><p style="margin:6px 0 0">${esc(t().lvYou)}</p><a class="cta" href="#jumboq" style="margin-top:12px">${esc(t().lvT)}</a></section>`;
+  }
   let cta;
   if (!me) cta = `<a class="cta" href="#men">${esc(t().ctaJoin)}</a>`;
   else if (S.final || S.day > S.days) cta = `<a class="cta" href="#reyting">${esc(t().navReyting)}</a>`;
@@ -315,57 +330,64 @@ async function afterArca() {
 }
 
 function vJoin() {
-  const full = S.full || {};
-  const btn = (c) => `<button type="button" data-c="${c}" aria-pressed="false" ${full[c] ? 'disabled' : ''}>${c}${full[c] ? `<small>${esc(t().fullS)}</small>` : ''}</button>`;
   return `<div class="band"><h2>${esc(t().joinT)}</h2><p style="margin:10px 0 0">${esc(t().joinLead)}</p></div>
   <form class="form" id="joinF" novalidate>
-    <label class="l" for="nm">${esc(t().nameL)}</label>
-    <input class="in" id="nm" autocomplete="name" maxlength="40" placeholder="${esc(t().namePh)}">
     <span class="l">${esc(t().clsL)}</span>
-    <div class="clsgrid" role="group">${CLASSES.map(btn).join('')}</div>
+    <div class="clsgrid" role="group">${CLASSES.map((c) => `<button type="button" data-c="${c}" aria-pressed="false">${c}</button>`).join('')}</div>
     <div class="row2"><span>${esc(t().aHint)}</span><span>${esc(t().bHint)}</span></div>
-    <label class="l" for="ws">${esc(t().wishL)}</label>
-    <textarea class="in" id="ws" rows="3" maxlength="80" placeholder="${esc(t().wishPh)}"></textarea>
-    <div class="row2"><span>${esc(t().wishNote)}</span><span id="wc">0 / 80</span></div>
-    <p class="small">${esc(t().warn)}</p>
+    <label class="l" for="nm">${esc(t().pickL)}</label>
+    <select class="in" id="nm" disabled><option value="">${esc(t().pickCls)}</option></select>
+    <label class="l" for="pin">${esc(t().pinL)}</label>
+    <input class="in big" id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="${esc(t().pinPh)}" style="letter-spacing:6px;max-width:200px">
+    <div id="wishBox">
+      <label class="l" for="ws">${esc(t().wishL)}</label>
+      <textarea class="in" id="ws" rows="3" maxlength="80" placeholder="${esc(t().wishPh)}" style="margin-top:12px;width:100%"></textarea>
+      <div class="row2" style="margin-top:8px"><span>${esc(t().wishNote)}</span><span id="wc">0 / 80</span></div>
+      <p class="small" style="margin-top:8px">${esc(t().warn)}</p>
+    </div>
+    <p id="backT" class="ok" hidden>${esc(t().backT)}</p>
     <div id="jerr" class="err" hidden></div>
-    <button class="cta" type="submit">${esc(t().hang)}</button>
-  </form>
-  <form class="form" id="codeF" novalidate style="margin-top:18px">
-    <label class="l" for="cd">${esc(t().haveCode)}</label>
-    <div style="display:flex;gap:8px"><input class="in" id="cd" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="ABC123" style="text-transform:uppercase;letter-spacing:3px"><button class="cta ghost" type="submit" style="width:auto;padding:0 18px">${esc(t().codeBtn)}</button></div>
-    <div id="cerr" class="err" hidden></div>
+    <button class="cta" type="submit" id="jbtn">${esc(t().hang)}</button>
   </form>`;
 }
 function bindJoin() {
-  let cls = null;
-  document.querySelectorAll('.clsgrid button').forEach((b) => b.addEventListener('click', () => {
+  let cls = null, list = [];
+  const sel = $('#nm'), ws = $('#ws'), er = $('#jerr');
+  const sync = () => {
+    const it = list.find((x) => x.full === sel.value);
+    const back = !!(it && it.joined);
+    $('#wishBox').hidden = back; $('#backT').hidden = !back;
+    $('#jbtn').textContent = back ? t().enter : t().hang;
+  };
+  document.querySelectorAll('.clsgrid button').forEach((b) => b.addEventListener('click', async () => {
     cls = b.dataset.c;
     document.querySelectorAll('.clsgrid button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    sel.disabled = true; sel.innerHTML = '<option>…</option>';
+    try {
+      const r = await api('roster', null, { cls });
+      list = r.list;
+      sel.innerHTML = `<option value="">${esc(t().pickPh)}</option>` + list.map((x) => `<option value="${esc(x.full)}">${esc(x.label)}${x.joined ? ' ' + esc(t().joinedMark) : ''}</option>`).join('');
+      sel.disabled = false;
+    } catch (err) { er.textContent = errText(err); er.hidden = false; }
+    sync();
   }));
-  const ws = $('#ws'); ws.addEventListener('input', () => { $('#wc').textContent = `${ws.value.length} / 80`; });
+  sel.addEventListener('change', sync);
+  ws.addEventListener('input', () => { $('#wc').textContent = `${ws.value.length} / 80`; });
+  $('#pin').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
   $('#joinF').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const er = $('#jerr'); er.hidden = true;
+    er.hidden = true;
     if (!cls) { er.textContent = t().err.cls; er.hidden = false; return; }
-    const btn = e.submitter || $('#joinF .cta'); btn.disabled = true;
+    if (!sel.value) { er.textContent = t().err.name; er.hidden = false; return; }
+    const btn = $('#jbtn'); btn.disabled = true;
     try {
-      const r = await api('register', { name: $('#nm').value, cls, wish: ws.value });
+      const r = await api('register', { cls, full: sel.value, pin: $('#pin').value, wish: ws.value });
       me = r; store.set('me', r);
       L = r.cls.endsWith('-B') ? 'ru' : 'uz';
-      welcome = r.code;
+      welcome = !r.back;
       await loadState(); await loadPuzzle();
-      go('men');
+      go(r.back ? 'arca' : 'men');
     } catch (err) { er.textContent = errText(err); er.hidden = false; btn.disabled = false; }
-  });
-  $('#codeF').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const er = $('#cerr'); er.hidden = true;
-    try {
-      const r = await api('login', { code: $('#cd').value });
-      me = r; store.set('me', r); L = r.cls.endsWith('-B') ? 'ru' : 'uz';
-      await loadState(); await loadPuzzle(); go('arca');
-    } catch (err) { er.textContent = errText(err); er.hidden = false; }
   });
 }
 
@@ -378,10 +400,27 @@ function countdown(target) {
 }
 const ASTRO = '<svg class="astro" viewBox="0 0 86 86" aria-hidden="true"><circle cx="43" cy="43" r="40" fill="none" stroke="#1f4ea8" stroke-width="3"/><path d="M43 3v80M3 43h80" stroke="#1f4ea8" stroke-width="1.5"/><path d="M43 43 72 14" stroke="#1f4ea8" stroke-width="3" stroke-linecap="round"/><circle cx="43" cy="43" r="22" fill="none" stroke="#1f4ea8" stroke-width="1.5" stroke-dasharray="3 3"/></svg>';
 
+function liveHtml() {
+  if (!LV || !LV.finalist) return '';
+  const x = t();
+  const fmt = (ms) => { const d = new Date(ms + 5 * 3600000); return `${d.getUTCDate()}-${L === 'ru' ? 'декабря' : 'dekabr'} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
+  const now = Date.now() + skew;
+  let body;
+  if (LV.submitted) body = `<div class="ok">${esc(x.lvSent)}</div>`;
+  else if (now < LV.at) body = `<p style="margin:0">${esc(x.lvWhen(fmt(LV.at)))}</p><p class="small" style="margin-top:8px">${esc(x.lvStarts)} <b class="count" style="font-size:18px" data-cd="${LV.at}">${countdown(LV.at)}</b></p>`;
+  else if (now >= LV.end || !LV.qs) body = `<p style="margin:0">${esc(x.lvOver)}</p>`;
+  else body = `<p class="center" style="margin:0">${esc(x.lvLeft)} <b class="count" style="font-size:24px;color:var(--gold)" data-cd="${LV.end}">${countdown(LV.end)}</b></p>
+      <p class="small">${esc(x.lvRule(LV.qs.length, Math.round((LV.end - LV.at) / 60000)))}</p>
+      <form id="lvF" novalidate style="display:flex;flex-direction:column;gap:12px">${LV.qs.map((q, i) => `<div class="qcard" style="margin:0"><span class="tag">${i + 1}</span><p class="qtext" style="font-size:17px">${esc(q)}</p>
+        <input class="in" data-lq="${i}" maxlength="60" autocomplete="off" style="margin-top:10px;color:var(--ivory)"></div>`).join('')}
+        <div id="lerr" class="err" hidden></div><button class="cta" type="submit">${esc(x.lvSend)}</button></form>`;
+  return `<section class="final" style="text-align:left"><h3>★ ${esc(x.lvT)}</h3><p style="margin:6px 0 10px;font-weight:700">${esc(x.lvYou)}</p>${body}</section>`;
+}
+
 function vJumboq() {
   if (!me) return `<div class="band"><h2>${esc(t().qT)}</h2></div><div class="box"><p>${esc(t().needJoin)}</p></div><div class="band" style="margin-top:14px"><a class="cta" href="#men">${esc(t().ctaJoin)}</a></div>`;
   const x = t();
-  let h = '';
+  let h = liveHtml();
   const streak = S.me && S.me.streak >= 2 ? `<span class="streak"><svg width="14" height="14" viewBox="0 0 24 24" fill="#ffb347" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg>${esc(x.streak(S.me.streak))}</span>` : '';
   if (P.day < 1) {
     h += `<div class="band"><h2>${esc(x.qT)}</h2></div><div class="box center"><p>${esc(x.beforeT)}</p><p class="small" style="margin-top:10px">${esc(x.startsIn)}</p><div class="count" data-cd="${P.opensAt}">${countdown(P.opensAt)}</div></div>`;
@@ -399,8 +438,9 @@ function vJumboq() {
     } else if (!tt.windowOpen && !tt.opened) {
       h += card(null) + `<div class="box"><p>${esc(x.dayClosed(hh(tt.answerUntil)))}</p></div>`;
     } else if (!tt.opened && tt.timerMin) {
-      h += card(null) + `<div class="form"><p style="margin:0">${esc(x.openT(tt.timerMin))}</p><p class="small">${esc(x.honest)}</p>
-        <div id="aerr" class="err" hidden></div><button class="cta" type="button" id="openQ">${esc(x.openBtn)}</button>
+      h += card(null) + `<div class="form"><p style="margin:0">${esc(x.openT(tt.timerMin))}</p>
+        <label class="pledge"><input type="checkbox" id="pledge"> <span>${esc(x.pledge)}</span></label>
+        <div id="aerr" class="err" hidden></div><button class="cta" type="button" id="openQ" disabled>${esc(x.openBtn)}</button>
         <p class="small center">${esc(x.openUntil(hh(tt.answerUntil)))}</p></div>`;
     } else {
       h += card(tt.q) + `<form class="form" id="ansF" novalidate>
@@ -433,10 +473,19 @@ function vJumboq() {
   return h;
 }
 function bindJumboq() {
+  const lf = $('#lvF');
+  if (lf) lf.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = lf.querySelector('.cta'); btn.disabled = true;
+    const answers = [...lf.querySelectorAll('[data-lq]')].map((i) => i.value.trim());
+    try { await api('liveSubmit', { id: me.id, tok: me.tok, answers }); await loadPuzzle(); render(); }
+    catch (err) { const er = $('#lerr'); er.textContent = errText(err); er.hidden = false; btn.disabled = false; }
+  });
   const ob = $('#openQ');
+  const pl = $('#pledge'); if (pl && ob) pl.addEventListener('change', () => { ob.disabled = !pl.checked; });
   if (ob) ob.addEventListener('click', async () => {
     ob.disabled = true;
-    try { await api('open', { id: me.id, tok: me.tok }); await loadPuzzle(); render(); setTimeout(() => { const i = $('#an'); if (i) i.focus(); }, 50); }
+    try { await api('open', { id: me.id, tok: me.tok, pledge: true }); await loadPuzzle(); render(); setTimeout(() => { const i = $('#an'); if (i) i.focus(); }, 50); }
     catch (err) { const er = $('#aerr'); er.textContent = errText(err); er.hidden = false; ob.disabled = false; }
   });
   const f = $('#ansF'); if (!f) return;
@@ -478,7 +527,7 @@ function vMen() {
   if (!me || !S.me) return vJoin();
   const x = t(), m = S.me;
   let h = '';
-  if (welcome) h += `<div class="form"><div class="ok"><b style="font-size:18px">${esc(x.welcome)}</b><br>${esc(x.welcomeCode)}<div class="code" style="margin-top:6px">${esc(welcome)}</div></div></div>`;
+  if (welcome) h += `<div class="form"><div class="ok"><b style="font-size:18px">${esc(x.welcome)}</b></div></div>`;
   h += `<div class="band"><h2>${esc(x.menT)}</h2><p class="meta" style="margin-top:8px">${esc(m.name)} · <b>${esc(m.cls)}</b></p></div>
     <div class="grid4"><div class="stat"><b>${m.pts}</b><span>${esc(x.sPts)}</span></div><div class="stat"><b>${m.solved}</b><span>${esc(x.sSolved)}</span></div>
     <div class="stat"><b>${m.gold}</b><span>${esc(x.sGold)}</span></div><div class="stat"><b>${m.best}</b><span>${esc(x.sStreak)}</span></div></div>`;
@@ -488,7 +537,7 @@ function vMen() {
     return `<span class="${cls}" title="${esc(x.dateOf(i + 1))}">${i + 1}</span>`;
   }).join('') + '</div>';
   h += `<div class="box"><p class="k">${esc(x.myWish)}</p><p>«${esc(m.wish)}»</p>${m.hidden ? `<p class="small">${esc(x.wishHidden)}</p>` : ''}</div>`;
-  h += `<div class="box"><p class="k">${esc(x.codeT)}</p><div class="code">${esc(m.code)}</div><p class="small">${esc(x.codeNote)}</p></div>`;
+  h += `<div class="box"><p class="small" style="margin:0">${esc(x.otherDev)}</p></div>`;
   h += `<div class="band" style="margin-top:16px"><button class="cta ghost" id="out" type="button">${esc(x.logout)}</button><div id="outQ" class="box" hidden style="margin:10px 0 0"><p>${esc(x.logoutQ)}</p><div style="display:flex;gap:8px;margin-top:10px"><button class="cta" id="outY" type="button">${esc(x.yes)}</button><button class="cta ghost" id="outN" type="button">${esc(x.no)}</button></div></div></div>`;
   return h;
 }

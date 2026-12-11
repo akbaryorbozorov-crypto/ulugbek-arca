@@ -140,3 +140,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.4; resize: none; 
 .toast { position: fixed; z-index: 11; left: 50%; transform: translateX(-50%); top: 16px; padding: 10px 16px; border-radius: 12px; background: var(--ivory); color: var(--ink); font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.4); max-width: 90vw; }
 .spin { padding: 60px 18px; text-align: center; color: var(--muted); }
 .hidden { display: none !important; }
+
+.pledge { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--card); border: 1.5px solid var(--line); font-size: 15px; line-height: 1.4; cursor: pointer; }
+.pledge input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--gold); }
+select.in { appearance: auto; }

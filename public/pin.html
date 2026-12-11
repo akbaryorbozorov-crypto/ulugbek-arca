@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PIN-kodlar — Mirzo Uluğbek arçasi</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+@page { size: A4 portrait; margin: 10mm; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #d9d4c7; font-family: Nunito, sans-serif; color: #1a2340; }
+.bar { position: sticky; top: 0; display: flex; gap: 12px; justify-content: center; align-items: center; padding: 12px; background: #0a1633; color: #f4ecd8; font-weight: 700; z-index: 2; }
+.bar button { height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: #f0c35a; color: #1a2340; font: 800 15px Nunito, sans-serif; cursor: pointer; }
+.page { width: 190mm; min-height: 277mm; margin: 10mm auto; background: #fff; padding: 8mm 8mm; page-break-after: always; box-shadow: 0 6px 24px rgba(0,0,0,.2); }
+.head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: .6mm solid #1a2340; padding-bottom: 2mm; margin-bottom: 1mm; }
+.head h1 { margin: 0; font: 700 20pt Philosopher, serif; }
+.head span { font-size: 10pt; color: #5b6480; }
+.strip { display: grid; grid-template-columns: 1fr 30mm; align-items: center; gap: 4mm; border-bottom: .3mm dashed #8a8f9e; padding: 1.3mm 1mm; break-inside: avoid; }
+.strip .n { font-size: 10.5pt; font-weight: 700; line-height: 1.25; }
+.strip .i { font-size: 7.5pt; color: #5b6480; margin-top: .3mm; line-height: 1.2; }
+.strip .p { text-align: center; font: 800 15pt ui-monospace, Menlo, monospace; letter-spacing: 3pt; border: .4mm solid #1a2340; border-radius: 2mm; padding: .6mm 0; }
+@media print { body { background: none; } .bar { display: none; } .page { margin: 0; box-shadow: none; width: auto; min-height: 0; padding: 0; } .page:last-child { page-break-after: auto; } }
+</style>
+</head>
+<body>
+<div class="bar"><span id="cnt"></span><button type="button" id="pr">Çop etiş</button></div>
+<div id="list"></div>
+<script>
+{
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let D = null;
+try { D = JSON.parse(localStorage.getItem('arca:pins')); } catch { D = null; }
+const list = document.getElementById('list');
+if (!D) list.innerHTML = '<p style="text-align:center;padding:40px">Ma\'lumot topilmadi. Admin paneldagi «PIN-kodlar» bölimidan oçing.</p>';
+else {
+  const host = String(D.url || '').replace(/^https?:\/\//, '');
+  list.innerHTML = D.classes.map((c) => {
+    const ru = c.cls.endsWith('-B');
+    const ins = ru ? `${host} → класс ${c.cls} → своё имя → PIN-код. Никому не показывай.`
+                   : `${host} → ${c.cls} sinfi → isming → PIN-kod. Hech kimga körsatma.`;
+    return `<section class="page"><div class="head"><h1>${esc(c.cls)} · ${ru ? 'Ёлка Мирзо Улугбека' : 'Mirzo Uluğbek arçasi'}</h1><span>${esc(c.teacher)}</span></div>
+      ${c.rows.map((r) => `<div class="strip"><div><div class="n">${esc(r.n)}</div><div class="i">${esc(ins)}</div></div><div class="p">${esc(r.pin)}</div></div>`).join('')}</section>`;
+  }).join('');
+  document.getElementById('cnt').textContent = D.classes.length + ' ta sinf · ' + D.classes.reduce((s, c) => s + c.rows.length, 0) + ' ta öquvçi';
+}
+document.getElementById('pr').onclick = () => { try { window.print(); } catch { /* yo'q */ } };
+}
+</script>
+</body>
+</html>

@@ -65,7 +65,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const CLASSES = ['7-A', '7-B', '8-A', '8-B', '9-A', '9-B', '10-A', '10-B', '11-A', '11-B'];
 let pass = sessionStorage.getItem('arca-admin') || '';
 let D = null, tab = 'umumiy', fCls = '', fQ = '', pzDay = 1;
-const ERR = { pass: "Parol notögri.", locked: "Juda köp notögri urinish. 15 daqiqadan keyin qayta urinib köring.", nopass: "Serverda ADMIN_PASSWORD sozlanmagan.", nodb: "Ma'lumotlar bazasi (Upstash) ulanmagan. Yöriqnomadagi 3-qadamni bajaring.", logo: "Rasm juda katta yoki formati notögri.", pz: "Savol (ikkala tilda) va kamida bitta javob kerak.", confirm: "Tasdiqlaş uçun TOZALASH deb yozing." };
+const ERR = { roster: "Röyxat böş bölmasligi kerak.", pass: "Parol notögri.", locked: "Juda köp notögri urinish. 15 daqiqadan keyin qayta urinib köring.", nopass: "Serverda ADMIN_PASSWORD sozlanmagan.", nodb: "Ma'lumotlar bazasi (Upstash) ulanmagan. Yöriqnomadagi 3-qadamni bajaring.", logo: "Rasm juda katta yoki formati notögri.", pz: "Savol (ikkala tilda) va kamida bitta javob kerak.", confirm: "Tasdiqlaş uçun TOZALASH deb yozing." };
 
 function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(t._t); t._t = setTimeout(() => (t.hidden = true), 2600); }
 async function call(action, extra = {}) {
@@ -90,7 +90,7 @@ function loginView() {
   };
 }
 
-const TABS = [['umumiy', 'Umumiy'], ['oquvchilar', 'Öquvçilar'], ['sinflar', 'Sinflar'], ['jumboqlar', 'Jumboqlar'], ['korinish', 'Körinish'], ['sertifikat', 'Sertifikat'], ['xavfli', 'Tozalaş']];
+const TABS = [['umumiy', 'Umumiy'], ['oquvchilar', 'Öquvçilar'], ['shubhali', 'Shubhali'], ['sinflar', 'Sinflar'], ['pin', 'PIN-kodlar'], ['jumboqlar', 'Jumboqlar'], ['final', 'Final'], ['korinish', 'Körinish'], ['sertifikat', 'Sertifikat'], ['xavfli', 'Tozalaş']];
 function render() {
   const ck = D.clock;
   const dayTxt = ck.day < 1 ? 'Hali boşlanmagan' : ck.day > 14 ? 'Tugagan' : ck.day + '-kun ' + (ck.test ? '(sinov rejimi)' : '');
@@ -101,12 +101,12 @@ function render() {
   document.querySelectorAll('nav.tabs button').forEach((b) => (b.onclick = () => { tab = b.dataset.t; render(); }));
   $('#rf').onclick = async () => { await load(); render(); toast('Yangilandi'); };
   $('#lo').onclick = () => { sessionStorage.removeItem('arca-admin'); pass = ''; loginView(); };
-  ({ umumiy: tUmumiy, oquvchilar: tOquv, sinflar: tSinf, jumboqlar: tJumboq, korinish: tLook, sertifikat: tCert, xavfli: tReset })[tab]();
+  ({ umumiy: tUmumiy, oquvchilar: tOquv, shubhali: tShubha, sinflar: tSinf, pin: tPin, jumboqlar: tJumboq, final: tFinal, korinish: tLook, sertifikat: tCert, xavfli: tReset })[tab]();
 }
 
 function tUmumiy() {
   const c = D.cfg;
-  const tot = D.users.length, cap = CLASSES.reduce((s, k) => s + c.classes[k].size, 0);
+  const tot = D.users.length, cap = CLASSES.reduce((s, k) => s + D.roster[k].length, 0);
   $('#m').innerHTML = `
   <div class="grid">
     <div class="kpi"><b>${tot} / ${cap}</b><span class="muted">röyxatdan ötgan öquvçi</span></div>
@@ -139,19 +139,19 @@ function tUmumiy() {
 function confirmBox(msg) { try { return window.confirm(msg); } catch { return true; } }
 
 function tOquv() {
-  const list = D.users.filter((u) => (!fCls || u.cls === fCls) && (!fQ || (u.name + ' ' + u.wish).toLowerCase().includes(fQ.toLowerCase())));
+  const list = D.users.filter((u) => (!fCls || u.cls === fCls) && (!fQ || (u.full + ' ' + u.wish).toLowerCase().includes(fQ.toLowerCase())));
   $('#m').innerHTML = `<div class="card"><h2>Öquvçilar va tilaklar</h2>
     <div class="row"><select id="fc" style="width:140px"><option value="">Barça sinflar</option>${CLASSES.map((c) => `<option ${fCls === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
     <input type="text" id="fq" placeholder="Ism yoki tilak böyiça qidiriş" value="${esc(fQ)}" style="max-width:320px"><span class="muted">${list.length} ta</span>
     <button class="b sm ghost" id="csv">CSV yuklab oliş</button></div>
-    <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Ism</th><th>Sinf</th><th>Tilak</th><th>Ball</th><th>Topgan</th><th>Kod</th><th></th></tr></thead><tbody>
-    ${list.map((u) => `<tr data-id="${esc(u.id)}"><td><b>${esc(u.name)}</b></td><td>${esc(u.cls)}</td><td class="${u.hidden ? 'hid' : ''}">${esc(u.wish)}</td><td class="n">${u.pts}</td><td class="n">${u.solved}</td><td><code>${esc(u.code)}</code></td>
+    <div class="scroll" style="margin-top:10px"><table><thead><tr><th>F.I.Sh.</th><th>Arçada</th><th>Sinf</th><th>Tilak</th><th>Ball</th><th>Topgan</th><th></th></tr></thead><tbody>
+    ${list.map((u) => `<tr data-id="${esc(u.id)}"><td><b>${esc(u.full)}</b></td><td>${esc(u.name)}</td><td>${esc(u.cls)}</td><td class="${u.hidden ? 'hid' : ''}">${esc(u.wish)}</td><td class="n">${u.pts}</td><td class="n">${u.solved}</td>
       <td style="white-space:nowrap"><button class="b sm ghost" data-a="hide">${u.hidden ? 'Körsatiş' : 'Yaşiriş'}</button> <button class="b sm ghost" data-a="ed">Tahrir</button> <button class="b sm red" data-a="del">Öçiriş</button></td></tr>`).join('')}
-    </tbody></table></div><p class="muted">«Yaşiriş» — tilak arçada körinmaydi, öquvçi qoladi. «Öçiriş» — öquvçi va uning öyinçoği butunlay öçadi, sinfda joy boşaydi. Kod — öquvçi boşqa telefondan kiriş uçun işlatadi (unutsa, shu yerdan aytib bering).</p></div>`;
+    </tbody></table></div><p class="muted">«Yaşiriş» — tilak arçada körinmaydi, öquvçi qoladi. «Öçiriş» — öquvçining öyinçoği va javoblari öçadi; u PIN-kod bilan qaytadan qöşila oladi. PIN-kodini unutsa — «PIN-kodlar» bölimida bor.</p></div>`;
   $('#fc').onchange = (e) => { fCls = e.target.value; tOquv(); };
   $('#fq').oninput = (e) => { fQ = e.target.value; const pos = e.target.selectionStart; tOquv(); const f = $('#fq'); f.focus(); f.setSelectionRange(pos, pos); };
   $('#csv').onclick = () => {
-    const rows = [['Ism', 'Sinf', 'Tilak', 'Ball', 'Topgan', 'Oltin', 'Kod']].concat(D.users.map((u) => [u.name, u.cls, u.wish, u.pts, u.solved, u.gold, u.code]));
+    const rows = [['F.I.Sh.', 'Sinf', 'Tilak', 'Ball', 'Topgan', 'Oltin']].concat(D.users.map((u) => [u.full, u.cls, u.wish, u.pts, u.solved, u.gold]));
     const csv = '﻿' + rows.map((r) => r.map((x) => '"' + String(x).replace(/"/g, '""') + '"').join(',')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'arca-oquvchilar.csv'; a.click();
   };
@@ -161,10 +161,10 @@ function tOquv() {
     if (b.dataset.a === 'del' && confirmBox(u.name + ' (' + u.cls + ') öçirilsinmi?')) act('deleteUser', { id }, 'Öçirildi');
     if (b.dataset.a === 'ed') {
       const tr = b.closest('tr');
-      tr.innerHTML = `<td colspan="7"><div class="two"><div><label>Ism</label><input type="text" class="en" value="${esc(u.name)}"></div><div><label>Tilak</label><input type="text" class="ew" maxlength="80" value="${esc(u.wish)}"></div></div>
+      tr.innerHTML = `<td colspan="7"><div class="two"><div><label>Tilak — ${esc(u.full)}</label><input type="text" class="ew" maxlength="80" value="${esc(u.wish)}"></div></div>
         <div class="row" style="margin-top:8px"><button class="b sm" data-s>Saqlaş</button><button class="b sm ghost" data-c>Bekor</button></div></td>`;
       tr.querySelector('[data-c]').onclick = tOquv;
-      tr.querySelector('[data-s]').onclick = () => act('setUser', { id, name: tr.querySelector('.en').value, wish: tr.querySelector('.ew').value }, 'Saqlandi');
+      tr.querySelector('[data-s]').onclick = () => act('setUser', { id, wish: tr.querySelector('.ew').value }, 'Saqlandi');
     }
   }));
 }
@@ -172,16 +172,58 @@ function tOquv() {
 function tSinf() {
   const c = D.cfg;
   const cnt = Object.fromEntries(CLASSES.map((k) => [k, D.users.filter((u) => u.cls === k).length]));
-  $('#m').innerHTML = `<div class="card"><h2>Sinflar</h2><p class="muted">Öquvçilar soni — sinfdagi joylar soni. Shuncha öquvçi röyxatdan ötgaç, röyxat yopiladi. Sinf reytingi ham shu songa bölib hisoblanadi (bir öquvçiga örtaça ball).</p>
-  <div class="scroll"><table><thead><tr><th>Sinf</th><th>Sinf rahbari</th><th>Öquvçilar soni</th><th>Röyxatdan ötgan</th></tr></thead><tbody>
-  ${CLASSES.map((k) => `<tr><td><b>${k}</b></td><td><input type="text" data-t="${k}" value="${esc(c.classes[k].teacher)}"></td><td style="width:120px"><input type="number" min="1" max="60" data-s="${k}" value="${c.classes[k].size}"></td>
-    <td class="n">${cnt[k]} ${cnt[k] >= c.classes[k].size ? '<span class="pill warn">töldi</span>' : ''}</td></tr>`).join('')}
-  </tbody></table></div><div class="row" style="margin-top:12px"><button class="b" id="sv">Saqlaş</button></div></div>`;
-  $('#sv').onclick = () => {
-    const classes = {};
-    CLASSES.forEach((k) => { classes[k] = { teacher: $(`[data-t="${k}"]`).value, size: $(`[data-s="${k}"]`).value }; });
-    act('setCfg', { cfg: { classes } }, 'Saqlandi');
+  $('#m').innerHTML = `<div class="card"><h2>Sinflar va röyxatlar</h2><p class="muted">Öquvçilar röyxatdan öz ismini tanlaydi. Sinf reytingi röyxatdagi öquvçilar soniga bölib hisoblanadi (bir öquvçiga örtaça ball). Har bir öquvçi alohida qatorda: «Familiya Ism Otasining ismi».</p>
+  ${CLASSES.map((k) => `<div class="pz"><div class="h"><b>${k} · ${D.roster[k].length} öquvçi · ${cnt[k]} tasi qöşilgan</b><button class="b sm" data-save="${k}">Saqlaş</button></div>
+    <div class="two"><div><label>Sinf rahbari</label><input type="text" data-t="${k}" value="${esc(c.classes[k].teacher)}"></div>
+    <div><label>Röyxat</label><textarea rows="5" data-r="${k}">${esc(D.roster[k].join('\n'))}</textarea></div></div></div>`).join('')}
+  </div>`;
+  document.querySelectorAll('[data-save]').forEach((b) => (b.onclick = async () => {
+    const k = b.dataset.save;
+    try {
+      await call('setCfg', { cfg: { classes: { [k]: { teacher: $(`[data-t="${k}"]`).value } } } });
+      await call('setRoster', { cls: k, list: $(`[data-r="${k}"]`).value.split('\n') });
+      await load(); render(); toast(k + ' saqlandi');
+    } catch (e) { toast(e.message); }
+  }));
+}
+
+function tPin() {
+  const joined = new Set(D.users.map((u) => u.cls + '|' + u.full));
+  $('#m').innerHTML = `<div class="card"><h2>PIN-kodlar</h2><p class="muted">Har bir öquvçining 4 xonali PIN-kodi. Varaqlarni çop etib, qatorlarni qirqing va sinf rahbarlari orqali tarqating. Öquvçi saytda sinfini, ismini tanlab, PIN-kodni yozadi. PIN-kodni yangilasangiz, eskisi işlamay qoladi (qöşilgan öquvçining telefoni çiqib ketmaydi).</p>
+    <div class="row"><button class="b gold" id="prAll">Barça sinflar varaqlarini çop etiş</button></div>
+    ${CLASSES.map((k) => `<div class="pz"><div class="h"><b>${k}</b><div class="row"><button class="b sm ghost" data-pr="${k}">Çop etiş</button><button class="b sm ghost" data-rg="${k}">PIN-kodlarni yangilaş</button></div></div>
+      <div class="scroll"><table><tbody>${D.roster[k].map((n, i) => `<tr><td class="n" style="width:30px">${i + 1}</td><td>${esc(n)}</td><td><code style="font-size:16px;letter-spacing:2px">${esc(D.pins[k][n] || '—')}</code></td><td>${joined.has(k + '|' + n) ? '<span class="pill ok">qöşilgan</span>' : ''}</td></tr>`).join('')}</tbody></table></div></div>`).join('')}
+  </div>`;
+  const print = (classes) => {
+    const data = { classes: classes.map((k) => ({ cls: k, teacher: D.cfg.classes[k].teacher, rows: D.roster[k].map((n) => ({ n, pin: D.pins[k][n] })) })), url: location.origin };
+    try { localStorage.setItem('arca:pins', JSON.stringify(data)); } catch { /* yo'q */ }
+    window.open('/pin.html', '_blank');
   };
+  $('#prAll').onclick = () => print(CLASSES);
+  document.querySelectorAll('[data-pr]').forEach((b) => (b.onclick = () => print([b.dataset.pr])));
+  document.querySelectorAll('[data-rg]').forEach((b) => (b.onclick = () => { if (confirmBox(b.dataset.rg + ' sinfi PIN-kodlari yangilansinmi? Eski varaqlar işlamay qoladi.')) act('regenPins', { cls: b.dataset.rg }, 'Yangilandi'); }));
+}
+
+function tShubha() {
+  const lim = Number(sessionStorage.getItem('arca-fast') || 20);
+  const rows = [];
+  for (const u of D.users) for (const [d, r] of Object.entries(u.ans || {})) rows.push({ u, d: Number(d), r });
+  const fast = rows.filter((x) => x.r.sec != null && x.r.sec < lim && (x.r.ok || x.r.annul)).sort((a, b) => a.r.sec - b.r.sec);
+  const groups = {};
+  rows.filter((x) => !x.r.ok && x.r.v).forEach((x) => { const k = x.d + '|' + x.u.cls + '|' + x.r.v.trim().toLowerCase(); (groups[k] = groups[k] || []).push(x); });
+  const same = Object.values(groups).filter((g) => g.length >= 3).sort((a, b) => b.length - a.length);
+  const btn = (x) => `<button class="b sm ${x.r.annul ? 'ghost' : 'red'}" data-u="${esc(x.u.id)}" data-d="${x.d}" data-ok="${x.r.annul ? 1 : 0}">${x.r.annul ? 'Qaytariş' : 'Bekor qiliş'}</button>`;
+  $('#m').innerHTML = `<div class="card"><h2>Juda tez berilgan tögri javoblar</h2>
+    <div class="row"><label for="fl" style="margin:0">Jumboq oçilgandan keyin</label><input type="number" id="fl" value="${lim}" min="3" max="180" style="width:90px"><span class="muted">soniyadan tez</span></div>
+    <p class="muted">Savolni öqib, öylab, yoziş uçun odatda kamida 20–30 soniya kerak. Juda tez javob — javob oldindan ma'lum bölganining belgisi bölişi mumkin. Bu faqat işora: qaror sizniki. «Bekor qiliş» — javob notögri hisoblanadi.</p>
+    <div class="scroll"><table><thead><tr><th>Kun</th><th>Öquvçi</th><th>Sinf</th><th>Javob</th><th>Soniya</th><th></th></tr></thead><tbody>
+    ${fast.map((x) => `<tr class="${x.r.annul ? 'hid' : ''}"><td>${x.d}</td><td>${esc(x.u.full)}</td><td>${esc(x.u.cls)}</td><td>${esc(x.r.v)}</td><td class="n">${x.r.sec}</td><td>${btn(x)}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">Hozircha yöq</td></tr>'}
+    </tbody></table></div></div>
+    <div class="card"><h2>Bir sinfda bir xil notögri javob (3 va undan köp)</h2><p class="muted">Bir xil xato javob — javobni bir-biridan köçirganining belgisi bölişi mumkin.</p>
+    ${same.map((g) => `<div class="pz"><b>${g[0].d}-kun · ${esc(g[0].u.cls)} · «${esc(g[0].r.v)}» — ${g.length} kişi</b><div class="muted">${g.map((x) => esc(x.u.full)).join(', ')}</div></div>`).join('') || '<p class="muted">Hozircha yöq</p>'}
+    </div>`;
+  $('#fl').onchange = (e) => { sessionStorage.setItem('arca-fast', e.target.value); tShubha(); };
+  document.querySelectorAll('button[data-u]').forEach((b) => (b.onclick = () => act('setUser', { id: b.dataset.u, ansDay: Number(b.dataset.d), ansOk: b.dataset.ok === '1' }, 'Saqlandi')));
 }
 
 function tJumboq() {
@@ -189,8 +231,8 @@ function tJumboq() {
   $('#m').innerHTML = `<div class="card"><h2>Jumboqlar</h2>
     <div class="row"><label for="dsel" style="margin:0">Kun</label><select id="dsel" style="width:240px">${D.puzzles.map((p) => `<option value="${p.d}" ${p.d === pzDay ? 'selected' : ''}>${p.d}-kun · ${11 + p.d}-dekabr · ${esc(p.cat.uz)}</option>`).join('')}</select>
     <button class="b sm ghost" id="rg">Shu kun javoblarini qayta tekşiriş</button></div>
-    <p class="muted">Javob variantlarini har birini yangi qatorga yozing. Katta-kiçik harf, ö/o', ş/sh, kirill/lotin farqi hisobga olinmaydi; 6 harfdan uzun sözlarda bitta harf xatosi keçiriladi. Javoblar tuzatilsa, «qayta tekşiriş» tugmasini bosing — ballar qayta hisoblanadi.</p>
-    ${[7, 8, 9, 10, 11].map((g) => { const p = day.g[g]; return `<div class="pz" data-g="${g}"><div class="h"><b>${g}-sinf ${p.edited ? '<span class="pill warn">tahrirlangan</span>' : ''}</b>
+    <p class="muted">Javob variantlarini har birini yangi qatorga yozing. Katta-kiçik harf, ö/o', ş/sh, kirill/lotin farqi hisobga olinmaydi; 6 harfdan uzun sözlarda bitta harf xatosi keçiriladi. Javoblar tuzatilsa, «qayta tekşiriş» tugmasini bosing — ballar qayta hisoblanadi. Bir neça variantli jumboq tahrirlansa, faqat siz yozgan bitta savol qoladi (variantlar öçadi).</p>
+    ${[7, 8, 9, 10, 11].map((g) => { const p = day.g[g]; return `<div class="pz" data-g="${g}"><div class="h"><b>${g}-sinf ${p.edited ? '<span class="pill warn">tahrirlangan</span>' : ''} ${p.nv > 1 ? `<span class="pill">${p.nv} variant — öquvçilarga har xil sonlar</span>` : ''}</b>
       <div class="row"><button class="b sm" data-s>Saqlaş</button>${p.edited ? '<button class="b sm ghost" data-r>Asl holiga qaytariş</button>' : ''}</div></div>
       <div class="two"><div><label>Savol (A sinflar, özbekça)</label><textarea rows="3" data-f="quz">${esc(p.q.uz)}</textarea></div><div><label>Savol (B sinflar, rusça)</label><textarea rows="3" data-f="qru">${esc(p.q.ru)}</textarea></div>
       <div><label>Körsatiladigan tögri javob (uz)</label><input type="text" data-f="suz" value="${esc(p.show.uz)}"></div><div><label>Körsatiladigan tögri javob (ru)</label><input type="text" data-f="sru" value="${esc(p.show.ru)}"></div>
@@ -204,6 +246,41 @@ function tJumboq() {
     box.querySelector('[data-s]').onclick = () => act('setPuzzle', { day: pzDay, grade: g, p: { q: { uz: f('quz'), ru: f('qru') }, show: { uz: f('suz'), ru: f('sru') }, hint: { uz: f('huz'), ru: f('hru') }, a: f('a').split('\n') } }, 'Saqlandi');
     const r = box.querySelector('[data-r]'); if (r) r.onclick = () => act('setPuzzle', { day: pzDay, grade: g, reset: true }, 'Asl holiga qaytarildi');
   });
+}
+
+function tFinal() {
+  const lv = D.cfg.live, R = D.live;
+  const loc = (ms) => { const d = new Date(ms + 5 * 3600000); return d.toISOString().slice(0, 16); };
+  const byCls = CLASSES.map((k) => {
+    const list = D.users.filter((u) => u.cls === k).sort((a, b) => b.pts - a.pts || b.solved - a.solved);
+    const top = list[0];
+    const tied = top ? list.filter((u) => u.pts === top.pts && u.solved === top.solved) : [];
+    return { k, list, tied, pick: R.fins[k] || '', manual: !!lv.finalists[k] };
+  });
+  $('#m').innerHTML = `<div class="card"><h2>Jonli final</h2>
+    <p class="muted">Har sinfdan ball böyiça eng yaxşi 1 öquvçi finalga çiqadi (hisobga natijasi e'lon qilingan kunlar olinadi). Ball teng bölsa, finalçini siz yoki sinf rahbari tanlaydi. Final kuni ertalab röyxatni tekşirib, kerak bölsa qölda belgilab qöying.</p>
+    <div class="two"><div><label for="la">Boşlaniş vaqti (Toşkent)</label><input type="datetime-local" id="la" value="${loc(lv.at)}"></div>
+    <div><label for="ld">Davomiyligi (daqiqa)</label><input type="number" id="ld" min="1" max="60" value="${lv.dur}"></div></div>
+    <div class="row" style="margin-top:10px"><button class="b" id="lsv">Saqlaş</button><button class="b ${lv.published ? 'ghost' : 'gold'}" id="lpub">${lv.published ? 'Natijalarni saytdan oliş' : 'Natijalarni saytda e\'lon qiliş'}</button></div></div>
+  <div class="card"><h2>Finalçilar</h2><div class="scroll"><table><thead><tr><th>Sinf</th><th>Finalçi</th><th>Holat</th></tr></thead><tbody>
+    ${byCls.map((x) => `<tr><td><b>${x.k}</b></td><td><select data-fc="${x.k}"><option value="">— avtomatik —</option>${x.list.map((u) => `<option value="${esc(u.id)}" ${x.pick === u.id ? 'selected' : ''}>${esc(u.full)} · ${u.pts} ball · ${u.solved} ta</option>`).join('')}</select></td>
+      <td>${x.manual ? '<span class="pill">qölda tanlangan</span>' : x.pick ? '<span class="pill ok">avtomatik</span>' : (x.tied.length > 1 ? `<span class="pill warn">teng: ${x.tied.length} kişi — tanlang</span>` : '<span class="pill no">hali yöq</span>')}</td></tr>`).join('')}
+  </tbody></table></div></div>
+  <div class="card"><h2>Natijalar</h2><div class="scroll"><table><thead><tr><th>Örin</th><th>Finalçi</th><th>Sinf</th><th>Tögri</th><th>Yuborgan vaqti (soniya)</th></tr></thead><tbody>
+    ${R.rows.map((r, i) => `<tr><td class="n">${i + 1}</td><td>${esc(r.full)}</td><td>${esc(r.c)}</td><td class="n">${r.done ? r.correct + ' / ' + lv.qs.length : '—'}</td><td class="n">${r.done ? r.sec : 'yubormagan'}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Finalçilar hali aniqlanmagan</td></tr>'}
+  </tbody></table></div><p class="muted">Tenglikda tezroq yuborgan yuqorida turadi.</p></div>
+  <div class="card"><h2>Final savollari</h2><p class="muted">Barça finalçilar uçun bir xil (A sinflarga özbekça, B sinflarga rusça). Javob variantlarini vergul bilan ajrating.</p>
+    ${lv.qs.map((q, i) => `<div class="pz" data-q="${i}"><b>${i + 1}-savol</b><div class="two">
+      <div><label>Savol (uz)</label><textarea rows="2" data-f="quz">${esc(q.q.uz)}</textarea></div><div><label>Savol (ru)</label><textarea rows="2" data-f="qru">${esc(q.q.ru)}</textarea></div>
+      <div><label>Qabul qilinadigan javoblar</label><input type="text" data-f="a" value="${esc(q.a.join(', '))}"></div><div><label>Tögri javob (körsatiş uçun, uz / ru)</label><input type="text" data-f="s" value="${esc(q.show.uz + ' / ' + q.show.ru)}"></div></div></div>`).join('')}
+    <div class="row" style="margin-top:10px"><button class="b" id="lqs">Savollarni saqlaş</button></div></div>`;
+  $('#lsv').onclick = () => { const v = $('#la').value; const at = v ? Date.parse(v + ':00Z') - 5 * 3600000 : 0; act('setLive', { live: { at, dur: $('#ld').value } }, 'Saqlandi'); };
+  $('#lpub').onclick = () => act('setLive', { live: { published: !lv.published } }, 'Saqlandi');
+  document.querySelectorAll('[data-fc]').forEach((sel) => (sel.onchange = () => act('setLive', { live: { finalist: { cls: sel.dataset.fc, id: sel.value } } }, 'Saqlandi')));
+  $('#lqs').onclick = () => {
+    const qs = [...document.querySelectorAll('[data-q]')].map((b) => { const f = (k) => b.querySelector(`[data-f="${k}"]`).value; const sh = f('s').split('/'); return { q: { uz: f('quz'), ru: f('qru') }, a: f('a').split(',').map((x) => x.trim()), show: { uz: (sh[0] || '').trim(), ru: (sh[1] || sh[0] || '').trim() } }; });
+    act('setLive', { live: { qs } }, 'Saqlandi');
+  };
 }
 
 function tLook() {
@@ -249,7 +326,7 @@ function shrink(file, maxW) {
 function tCert() {
   const byCls = CLASSES.map((k) => {
     const us = D.users.filter((u) => u.cls === k); const pts = us.reduce((s, u) => s + u.pts, 0);
-    return { c: k, t: D.cfg.classes[k].teacher, avg: Math.round((pts / D.cfg.classes[k].size) * 10) / 10 };
+    return { c: k, t: D.cfg.classes[k].teacher, avg: Math.round((pts / Math.max(1, D.roster[k].length)) * 10) / 10 };
   }).sort((a, b) => b.avg - a.avg);
   const pupils = [...D.users].sort((a, b) => b.pts - a.pts || b.solved - a.solved);
   $('#m').innerHTML = `<div class="card"><h2>Sertifikatlar</h2><p class="muted">Kimlarga sertifikat berilişini belgilang. A sinflarga özbekça, B sinflarga rusça sertifikat çiqadi. «Tayyorlaş» bosilganda yangi oynada A4 sahifalar oçiladi — u yerdan çop eting yoki PDF qilib saqlang.</p>
@@ -257,12 +334,12 @@ function tCert() {
     <h3>Sinflar</h3><div class="scroll"><table><thead><tr><th></th><th>Örin</th><th>Sinf</th><th>Rahbar</th><th>Örtaça ball</th></tr></thead><tbody>
     ${byCls.map((c, i) => `<tr><td><input type="checkbox" data-c="${c.c}" ${i === 0 ? 'checked' : ''}></td><td class="n">${i + 1}</td><td><b>${c.c}</b></td><td>${esc(c.t)}</td><td class="n">${c.avg}</td></tr>`).join('')}</tbody></table></div>
     <h3>Öquvçilar</h3><div class="scroll" style="max-height:420px;overflow:auto"><table><thead><tr><th></th><th>Örin</th><th>Ism</th><th>Sinf</th><th>Ball</th><th>Topgan</th></tr></thead><tbody>
-    ${pupils.map((u, i) => `<tr><td><input type="checkbox" data-u="${esc(u.id)}" ${i < 10 ? 'checked' : ''}></td><td class="n">${i + 1}</td><td>${esc(u.name)}</td><td>${esc(u.cls)}</td><td class="n">${u.pts}</td><td class="n">${u.solved}</td></tr>`).join('')}</tbody></table></div>
+    ${pupils.map((u, i) => `<tr><td><input type="checkbox" data-u="${esc(u.id)}" ${i < 10 ? 'checked' : ''}></td><td class="n">${i + 1}</td><td>${esc(u.full)}</td><td>${esc(u.cls)}</td><td class="n">${u.pts}</td><td class="n">${u.solved}</td></tr>`).join('')}</tbody></table></div>
     <div class="row" style="margin-top:12px"><button class="b gold" id="mk">Sertifikatlarni tayyorlaş</button></div></div>`;
   $('#mk').onclick = () => {
     const items = [];
     document.querySelectorAll('[data-c]:checked').forEach((x) => { const i = byCls.findIndex((c) => c.c === x.dataset.c); items.push({ kind: 'cls', place: i + 1, cls: byCls[i].c, teacher: byCls[i].t, pts: byCls[i].avg }); });
-    document.querySelectorAll('[data-u]:checked').forEach((x) => { const i = pupils.findIndex((u) => u.id === x.dataset.u); const u = pupils[i]; items.push({ kind: 'pup', place: i + 1, name: u.name, cls: u.cls, pts: u.pts, solved: u.solved }); });
+    document.querySelectorAll('[data-u]:checked').forEach((x) => { const i = pupils.findIndex((u) => u.id === x.dataset.u); const u = pupils[i]; items.push({ kind: 'pup', place: i + 1, name: u.full, cls: u.cls, pts: u.pts, solved: u.solved }); });
     if (!items.length) return toast('Hech kim tanlanmagan');
     const lk = D.cfg.look;
     const data = { items, date: $('#cd').value, director: $('#cdir').value, role: $('#crole').value, sub: lk.sub, title: lk.title, logo: lk.logoCert ? '/api?a=logo&s=cert&v=' + lk.logoCert : '/logo.png' };
@@ -273,7 +350,7 @@ function tCert() {
 
 function tReset() {
   $('#m').innerHTML = `<div class="card"><h2>Barça ma'lumotlarni tozalaş</h2>
-    <p>Barça öquvçilar, javoblar va öyinçoqlar öçiriladi. Sozlamalar (ranglar, logo, sinflar, tahrirlangan jumboqlar) saqlanib qoladi. Sinov rejimi öçiriladi.</p>
+    <p>Barça öquvçilar, javoblar va öyinçoqlar öçiriladi. Sozlamalar (ranglar, logo, sinflar, röyxatlar, PIN-kodlar, tahrirlangan jumboqlar) saqlanib qoladi. Sinov rejimi öçiriladi.</p>
     <p class="muted">Sinovdan keyin, tanlov boşlanişidan oldin (11-dekabr) işlating. Bu amalni ortga qaytarib bölmaydi.</p>
     <label for="cf">Tasdiqlaş uçun <b>TOZALASH</b> deb yozing</label><input type="text" id="cf" style="max-width:240px">
     <div class="row" style="margin-top:12px"><button class="b red" id="go">Hammasini öçiriş</button></div></div>`;

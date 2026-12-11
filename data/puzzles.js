@@ -187,21 +187,156 @@ const RAW = [
   ]],
 ];
 
+
+// Qo'shimcha variantlar: "kun:sinf" → [savol uz, savol ru, [javoblar], ko'rsatiladigan uz, ru].
+// Asosiy savol 0-variant hisoblanadi; har o'quvchiga variant tasodifiy (lekin doimiy) beriladi.
+const VARS = {
+  '1:7': [
+    ["Archada 3 qator o'yinchoq bor: birinchi qatorda 6 ta, har keyingi qatorda oldingisidan 5 ta ko'p. Jami nechta o'yinchoq?", 'На ёлке 3 ряда игрушек: в первом ряду 6, в каждом следующем на 5 больше, чем в предыдущем. Сколько всего игрушек?', ['33'], '33', '33'],
+    ["Archada 3 qator o'yinchoq bor: birinchi qatorda 4 ta, har keyingi qatorda oldingisidan 6 ta ko'p. Jami nechta o'yinchoq?", 'На ёлке 3 ряда игрушек: в первом ряду 4, в каждом следующем на 6 больше, чем в предыдущем. Сколько всего игрушек?', ['30'], '30', '30'],
+  ],
+  '1:8': [
+    ["Sovg'a narxi 120 000 so'm edi. Narx avval 10% ga oshdi, keyin 10% ga kamaydi. Endi sovg'a necha so'm turadi?", 'Подарок стоил 120 000 сумов. Цену сначала повысили на 10%, а потом снизили на 10%. Сколько сумов стоит подарок теперь?', ['118800'], '118 800', '118 800'],
+    ["Sovg'a narxi 120 000 so'm edi. Narx avval 30% ga oshdi, keyin 30% ga kamaydi. Endi sovg'a necha so'm turadi?", 'Подарок стоил 120 000 сумов. Цену сначала повысили на 30%, а потом снизили на 30%. Сколько сумов стоит подарок теперь?', ['109200'], '109 200', '109 200'],
+  ],
+  '1:9': [
+    ["x² − 7x + 12 = 0 tenglama ildizlari kvadratlarining yig'indisini toping.", 'Найдите сумму квадратов корней уравнения x² − 7x + 12 = 0.', ['25'], '25', '25'],
+    ["x² − 6x + 8 = 0 tenglama ildizlari kvadratlarining yig'indisini toping.", 'Найдите сумму квадратов корней уравнения x² − 6x + 8 = 0.', ['20'], '20', '20'],
+  ],
+  '1:10': [
+    ["Arifmetik progressiyada a₁ = 2, d = 5. Dastlabki 20 ta hadning yig'indisini toping.", 'В арифметической прогрессии a₁ = 2, d = 5. Найдите сумму первых 20 членов.', ['990'], '990', '990'],
+    ["Arifmetik progressiyada a₁ = 5, d = 3. Dastlabki 20 ta hadning yig'indisini toping.", 'В арифметической прогрессии a₁ = 5, d = 3. Найдите сумму первых 20 членов.', ['670'], '670', '670'],
+  ],
+  '1:11': [
+    ['log₂ 5000 sonining butun qismini toping.', 'Найдите целую часть числа log₂ 5000.', ['12'], '12', '12'],
+    ['log₂ 700 sonining butun qismini toping.', 'Найдите целую часть числа log₂ 700.', ['9'], '9', '9'],
+  ],
+  '2:7': [
+    ["Sinfda 20 o'quvchi bor. Har biri qolgan har bir sinfdoshi bilan bir martadan qo'l berib ko'rishdi. Jami nechta qo'l berib ko'rishish bo'ldi?", 'В классе 20 учеников. Каждый пожал руку каждому однокласснику по одному разу. Сколько всего было рукопожатий?', ['190'], '190', '190'],
+    ["Sinfda 30 o'quvchi bor. Har biri qolgan har bir sinfdoshi bilan bir martadan qo'l berib ko'rishdi. Jami nechta qo'l berib ko'rishish bo'ldi?", 'В классе 30 учеников. Каждый пожал руку каждому однокласснику по одному разу. Сколько всего было рукопожатий?', ['435'], '435', '435'],
+  ],
+  '2:8': [
+    ['Ketma-ketlikni davom ettiring: 1, 4, 9, 16, 25, …', 'Продолжите последовательность: 1, 4, 9, 16, 25, …', ['36'], '36', '36'],
+    ['Ketma-ketlikni davom ettiring: 3, 8, 15, 24, 35, …', 'Продолжите последовательность: 3, 8, 15, 24, 35, …', ['48'], '48', '48'],
+  ],
+  '2:9': [
+    ["Soat 2:20 ni ko'rsatmoqda. Soat va minut millari orasidagi burchak necha gradus?", 'Часы показывают 2:20. Сколько градусов составляет угол между часовой и минутной стрелками?', ['50'], '50', '50'],
+    ["Soat 4:30 ni ko'rsatmoqda. Soat va minut millari orasidagi burchak necha gradus?", 'Часы показывают 4:30. Сколько градусов составляет угол между часовой и минутной стрелками?', ['45'], '45', '45'],
+  ],
+  '2:10': [
+    ["Qutida 7 ta qizil va 4 ta ko'k shar bor. Qorong'ida qutidan eng kamida nechta shar olinsa, ular orasida ikkala rangdagi shar ham bo'lishi aniq bo'ladi?", 'В коробке 7 красных и 4 синих шара. Какое наименьшее число шаров нужно вынуть в темноте, чтобы среди них наверняка были шары обоих цветов?', ['8'], '8', '8'],
+    ["Qutida 6 ta qizil va 2 ta ko'k shar bor. Qorong'ida qutidan eng kamida nechta shar olinsa, ular orasida ikkala rangdagi shar ham bo'lishi aniq bo'ladi?", 'В коробке 6 красных и 2 синих шара. Какое наименьшее число шаров нужно вынуть в темноте, чтобы среди них наверняка были шары обоих цветов?', ['7'], '7', '7'],
+  ],
+  '3:7': [
+    ["Massasi 3 kg bo'lgan mandarin qutisi stolga qanday kuch (N) bilan bosadi? (g = 10 N/kg)", 'С какой силой (Н) давит на стол ящик мандаринов массой 3 кг? (g = 10 Н/кг)', ['30'], '30 N', '30 Н'],
+    ["Massasi 5 kg bo'lgan mandarin qutisi stolga qanday kuch (N) bilan bosadi? (g = 10 N/kg)", 'С какой силой (Н) давит на стол ящик мандаринов массой 5 кг? (g = 10 Н/кг)', ['50'], '50 N', '50 Н'],
+  ],
+  '3:8': [
+    ["Archadagi 200 ta lampochkaning har birining quvvati 0,5 W. Ular 10 soat yonsa, qancha energiya sarflanadi (kVt·soat)?", 'На ёлке 200 лампочек мощностью 0,5 Вт каждая. Сколько энергии (кВт·ч) они потратят за 10 часов?', ['1'], '1 kVt·soat', '1 кВт·ч'],
+    ["Archadagi 80 ta lampochkaning har birining quvvati 0,5 W. Ular 5 soat yonsa, qancha energiya sarflanadi (kVt·soat)?", 'На ёлке 80 лампочек мощностью 0,5 Вт каждая. Сколько энергии (кВт·ч) они потратят за 5 часов?', ['0.2'], '0,2 kVt·soat', '0,2 кВт·ч'],
+  ],
+  '3:9': [
+    ["Chana 6 m/s tezlikdan bir tekis sekinlanib, 2 sekundda to'xtadi. Tezlanish moduli necha m/s²?", 'Санки, равномерно замедляясь, остановились за 2 секунды, двигаясь сначала со скоростью 6 м/с. Чему равен модуль ускорения (м/с²)?', ['3'], '3 m/s²', '3 м/с²'],
+    ["Chana 10 m/s tezlikdan bir tekis sekinlanib, 4 sekundda to'xtadi. Tezlanish moduli necha m/s²?", 'Санки, равномерно замедляясь, остановились за 4 секунды, двигаясь сначала со скоростью 10 м/с. Чему равен модуль ускорения (м/с²)?', ['2.5'], '2,5 m/s²', '2,5 м/с²'],
+  ],
+  '3:10': [
+    ["45 m balandlikdan erkin tushgan qor bo'lagi yerga qanday tezlik (m/s) bilan uriladi? (g = 10 m/s², havo qarshiligi hisobga olinmaydi)", 'С какой скоростью (м/с) ударится о землю ком снега, свободно падающий с высоты 45 м? (g = 10 м/с², сопротивлением воздуха пренебречь)', ['30'], '30 m/s', '30 м/с'],
+    ["5 m balandlikdan erkin tushgan qor bo'lagi yerga qanday tezlik (m/s) bilan uriladi? (g = 10 m/s², havo qarshiligi hisobga olinmaydi)", 'С какой скоростью (м/с) ударится о землю ком снега, свободно падающий с высоты 5 м? (g = 10 м/с², сопротивлением воздуха пренебречь)', ['10'], '10 m/s', '10 м/с'],
+  ],
+  '8:7': [
+    ["2024 + 2025 + 2026 yig'indisini 3 ga bo'lsak, nima chiqadi?", 'Что получится, если сумму 2024 + 2025 + 2026 разделить на 3?', ['2025'], '2025', '2025'],
+    ["2027 + 2028 + 2029 yig'indisini 3 ga bo'lsak, nima chiqadi?", 'Что получится, если сумму 2027 + 2028 + 2029 разделить на 3?', ['2028'], '2028', '2028'],
+  ],
+  '8:8': [
+    ["To'g'ri to'rtburchakning perimetri 48 sm, uzunligi enidan 3 marta katta. Uning yuzi necha sm²?", 'Периметр прямоугольника 48 см, длина в 3 раза больше ширины. Чему равна его площадь (см²)?', ['108'], '108 sm²', '108 см²'],
+    ["To'g'ri to'rtburchakning perimetri 30 sm, uzunligi enidan 2 marta katta. Uning yuzi necha sm²?", 'Периметр прямоугольника 30 см, длина в 2 раза больше ширины. Чему равна его площадь (см²)?', ['50'], '50 sm²', '50 см²'],
+  ],
+  '8:9': [
+    ['√1000 ga eng yaqin butun sonni toping.', 'Найдите целое число, ближайшее к √1000.', ['32'], '32', '32'],
+    ['√3000 ga eng yaqin butun sonni toping.', 'Найдите целое число, ближайшее к √3000.', ['55'], '55', '55'],
+  ],
+  '8:10': [
+    ["2021 tub sonmi? Tub bo'lsa, 2021 ni yozing; aks holda uning eng kichik tub bo'luvchisini yozing.", 'Является ли 2021 простым числом? Если да — напишите 2021, если нет — его наименьший простой делитель.', ['43'], '43 (2021 = 43 · 47)', '43 (2021 = 43 · 47)'],
+    ["2023 tub sonmi? Tub bo'lsa, 2023 ni yozing; aks holda uning eng kichik tub bo'luvchisini yozing.", 'Является ли 2023 простым числом? Если да — напишите 2023, если нет — его наименьший простой делитель.', ['7'], '7 (2023 = 7 · 17²)', '7 (2023 = 7 · 17²)'],
+  ],
+  '8:11': [
+    ["f(x) = x³ − 12x funksiyaning [0; 3] kesmadagi eng kichik qiymatini toping.", 'Найдите наименьшее значение функции f(x) = x³ − 12x на отрезке [0; 3].', ['-16'], '−16', '−16'],
+    ["f(x) = x³ − 27x funksiyaning [0; 4] kesmadagi eng kichik qiymatini toping.", 'Найдите наименьшее значение функции f(x) = x³ − 27x на отрезке [0; 4].', ['-54'], '−54', '−54'],
+  ],
+  '9:7': [
+    ["Oilada 3 aka-uka bor, har birining bittadan singlisi bor. Oilada jami nechta farzand?", 'В семье 3 брата, и у каждого есть одна сестра. Сколько всего детей в семье?', ['4'], '4', '4'],
+    ["Oilada 6 aka-uka bor, har birining bittadan singlisi bor. Oilada jami nechta farzand?", 'В семье 6 братьев, и у каждого есть одна сестра. Сколько всего детей в семье?', ['7'], '7', '7'],
+  ],
+  '9:8': [
+    ['Ketma-ketlikni davom ettiring: 2, 2, 4, 6, 10, 16, …', 'Продолжите последовательность: 2, 2, 4, 6, 10, 16, …', ['26'], '26', '26'],
+    ['Ketma-ketlikni davom ettiring: 1, 3, 4, 7, 11, 18, …', 'Продолжите последовательность: 1, 3, 4, 7, 11, 18, …', ['29'], '29', '29'],
+  ],
+  '9:9': [
+    ["3 ta mushuk 3 daqiqada 3 ta sichqon tutadi. 60 daqiqada 60 ta sichqon tutish uchun nechta mushuk kerak?", '3 кошки ловят 3 мышей за 3 минуты. Сколько нужно кошек, чтобы поймать 60 мышей за 60 минут?', ['3'], '3', '3'],
+    ["6 ta mushuk 6 daqiqada 6 ta sichqon tutadi. 120 daqiqada 120 ta sichqon tutish uchun nechta mushuk kerak?", '6 кошек ловят 6 мышей за 6 минут. Сколько нужно кошек, чтобы поймать 120 мышей за 120 минут?', ['6'], '6', '6'],
+  ],
+  '9:10': [
+    ["Raqamlari yig'indisi 25 ga teng bo'lgan eng kichik natural sonni toping.", 'Найдите наименьшее натуральное число, сумма цифр которого равна 25.', ['799'], '799', '799'],
+    ["Raqamlari yig'indisi 15 ga teng bo'lgan eng kichik natural sonni toping.", 'Найдите наименьшее натуральное число, сумма цифр которого равна 15.', ['69'], '69', '69'],
+  ],
+  '9:11': [
+    ["1 dan 100 gacha bo'lgan sonlar yozildi. 1 raqami jami necha marta yozilgan?", 'Выписали все числа от 1 до 100. Сколько раз написана цифра 1?', ['21'], '21', '21'],
+    ["1 dan 100 gacha bo'lgan sonlar yozildi. 0 raqami jami necha marta yozilgan?", 'Выписали все числа от 1 до 100. Сколько раз написана цифра 0?', ['11'], '11', '11'],
+  ],
+  '10:11': [
+    ["10 g vodorod (H₂) necha mol bo'ladi?", 'Сколько моль составляют 10 г водорода (H₂)?', ['5'], '5 mol', '5 моль'],
+    ["4 g vodorod (H₂) necha mol bo'ladi?", 'Сколько моль составляют 4 г водорода (H₂)?', ['2'], '2 mol', '2 моль'],
+  ],
+  '13:7': [
+    ["Tovush havoda taxminan 340 m/s tezlikda tarqaladi. Salyut chaqnaganidan 5 sekund o'tib uning ovozi eshitildi. Salyutgacha masofa necha metr?", 'Звук в воздухе распространяется со скоростью около 340 м/с. Звук салюта услышали через 5 секунд после вспышки. Каково расстояние до салюта (м)?', ['1700'], '1700 m', '1700 м'],
+    ["Tovush havoda taxminan 340 m/s tezlikda tarqaladi. Salyut chaqnaganidan 2 sekund o'tib uning ovozi eshitildi. Salyutgacha masofa necha metr?", 'Звук в воздухе распространяется со скоростью около 340 м/с. Звук салюта услышали через 2 секунды после вспышки. Каково расстояние до салюта (м)?', ['680'], '680 m', '680 м'],
+  ],
+  '13:9': [
+    ["Kuchlanish 24 V, qarshilik 6 Om bo'lsa, tok kuchi necha amper?", 'Напряжение 24 В, сопротивление 6 Ом. Чему равна сила тока (А)?', ['4'], '4 A', '4 А'],
+    ["Kuchlanish 18 V, qarshilik 3 Om bo'lsa, tok kuchi necha amper?", 'Напряжение 18 В, сопротивление 3 Ом. Чему равна сила тока (А)?', ['6'], '6 A', '6 А'],
+  ],
+  '13:10': [
+    ["Archa chirog'i ketma-ket ulangan 40 ta bir xil lampochkadan iborat, tarmoq kuchlanishi 220 V. Har bir lampochkadagi kuchlanish necha volt?", 'Гирлянда состоит из 40 одинаковых лампочек, соединённых последовательно, напряжение в сети 220 В. Какое напряжение (В) на каждой лампочке?', ['5.5'], '5,5 V', '5,5 В'],
+    ["Archa chirog'i ketma-ket ulangan 20 ta bir xil lampochkadan iborat, tarmoq kuchlanishi 220 V. Har bir lampochkadagi kuchlanish necha volt?", 'Гирлянда состоит из 20 одинаковых лампочек, соединённых последовательно, напряжение в сети 220 В. Какое напряжение (В) на каждой лампочке?', ['11'], '11 V', '11 В'],
+  ],
+  '13:11': [
+    ["Prujinali mayatnik yukining massasi 9 marta oshirilsa, tebranish davri necha marta ortadi?", 'Во сколько раз увеличится период колебаний пружинного маятника, если массу груза увеличить в 9 раз?', ['3'], '3 marta', 'в 3 раза'],
+    ["Prujinali mayatnik yukining massasi 16 marta oshirilsa, tebranish davri necha marta ortadi?", 'Во сколько раз увеличится период колебаний пружинного маятника, если массу груза увеличить в 16 раз?', ['4'], '4 marta', 'в 4 раза'],
+  ],
+  '14:9': [
+    ['2027-yilda jami nechta shanba kuni bor?', 'Сколько суббот в 2027 году?', ['52'], '52', '52'],
+    ['2027-yilda jami nechta dushanba kuni bor?', 'Сколько понедельников в 2027 году?', ['52'], '52', '52'],
+  ],
+  '14:10': [
+    ['12 soat davomida soatning soat va minut millari necha marta ustma-ust tushadi? (00:00 dan 12:00 gacha, 12:00 hisobga olinmaydi)', 'Сколько раз за 12 часов совпадают часовая и минутная стрелки? (с 00:00 до 12:00, не считая 12:00)', ['11'], '11', '11'],
+  ],
+  '14:11': [
+    ['1000! (1000 faktorial) soni oxirida nechta nol bor?', 'Сколькими нулями оканчивается число 1000! (1000 факториал)?', ['249'], '249', '249'],
+    ['500! (500 faktorial) soni oxirida nechta nol bor?', 'Сколькими нулями оканчивается число 500! (500 факториал)?', ['124'], '124', '124'],
+  ],
+};
+
 const HINT = {
   num: ['Javob: son', 'Ответ: число'],
   word: ["Javob: bitta so'z", 'Ответ: одно слово'],
   words: ["Javob: 1–2 so'z", 'Ответ: 1–2 слова'],
 };
 
+const mk = (quz, qru, a, suz, sru, kind) => ({
+  q: { uz: uz(quz), ru: qru.replace(/[{}]/g, '') },
+  hint: { uz: uz(HINT[kind][0]), ru: HINT[kind][1] },
+  a,
+  show: { uz: uz(suz), ru: sru.replace(/[{}]/g, '') },
+});
+
 export const PUZZLES = RAW.map(([cat, rows], i) => ({
   day: i + 1,
   cat: { uz: uz(C[cat][0]), ru: C[cat][1] },
-  g: Object.fromEntries(rows.map(([gr, quz, qru, kind, a, suz, sru]) => [gr, {
-    q: { uz: uz(quz), ru: qru.replace(/[{}]/g, '') },
-    hint: { uz: uz(HINT[kind][0]), ru: HINT[kind][1] },
-    a,
-    show: { uz: uz(suz), ru: sru.replace(/[{}]/g, '') },
-  }])),
+  g: Object.fromEntries(rows.map(([gr, quz, qru, kind, a, suz, sru]) => {
+    const base = mk(quz, qru, a, suz, sru, kind);
+    const extra = (VARS[`${i + 1}:${gr}`] || []).map((v) => mk(v[0], v[1], v[2], v[3], v[4], kind));
+    return [gr, { ...base, variants: [base, ...extra] }];
+  })),
 }));
 
 export const DAYS = PUZZLES.length; // 14
