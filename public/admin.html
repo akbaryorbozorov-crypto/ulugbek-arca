@@ -189,10 +189,10 @@ function tSinf() {
 
 function tPin() {
   const joined = new Set(D.users.map((u) => u.cls + '|' + u.full));
-  $('#m').innerHTML = `<div class="card"><h2>PIN-kodlar</h2><p class="muted">Har bir öquvçining 4 xonali PIN-kodi. Varaqlarni çop etib, qatorlarni qirqing va sinf rahbarlari orqali tarqating. Öquvçi saytda sinfini, ismini tanlab, PIN-kodni yozadi. PIN-kodni yangilasangiz, eskisi işlamay qoladi (qöşilgan öquvçining telefoni çiqib ketmaydi).</p>
+  $('#m').innerHTML = `<div class="card"><h2>PIN-kodlar</h2><p class="muted">Har bir öquvçining 4 xonali PIN-kodi. Varaqlarni çop etib, qatorlarni qirqing va sinf rahbarlari orqali tarqating. Öquvçi saytda sinfini, ismini tanlab, PIN-kodni yozadi. PIN-kodni yangilasangiz, eskisi işlamay qoladi (qöşilgan öquvçining telefoni çiqib ketmaydi). Öquvçi kodini unutsa — kodini shu yerdan aytib bering; kod begona qölga tuşgan bölsa — «Yangi PIN» bosib, yangisini bering. Natijalari saqlanib qoladi.</p>
     <div class="row"><button class="b gold" id="prAll">Barça sinflar varaqlarini çop etiş</button></div>
     ${CLASSES.map((k) => `<div class="pz"><div class="h"><b>${k}</b><div class="row"><button class="b sm ghost" data-pr="${k}">Çop etiş</button><button class="b sm ghost" data-rg="${k}">PIN-kodlarni yangilaş</button></div></div>
-      <div class="scroll"><table><tbody>${D.roster[k].map((n, i) => `<tr><td class="n" style="width:30px">${i + 1}</td><td>${esc(n)}</td><td><code style="font-size:16px;letter-spacing:2px">${esc(D.pins[k][n] || '—')}</code></td><td>${joined.has(k + '|' + n) ? '<span class="pill ok">qöşilgan</span>' : ''}</td></tr>`).join('')}</tbody></table></div></div>`).join('')}
+      <div class="scroll"><table><tbody>${D.roster[k].map((n, i) => `<tr><td class="n" style="width:30px">${i + 1}</td><td>${esc(n)}</td><td><code style="font-size:16px;letter-spacing:2px">${esc(D.pins[k][n] || '—')}</code></td><td>${joined.has(k + '|' + n) ? '<span class="pill ok">qöşilgan</span>' : ''}</td><td><button class="b sm ghost" data-one="${i}" data-k="${k}">Yangi PIN</button></td></tr>`).join('')}</tbody></table></div></div>`).join('')}
   </div>`;
   const print = (classes) => {
     const data = { classes: classes.map((k) => ({ cls: k, teacher: D.cfg.classes[k].teacher, rows: D.roster[k].map((n) => ({ n, pin: D.pins[k][n] })) })), url: location.origin };
@@ -202,6 +202,11 @@ function tPin() {
   $('#prAll').onclick = () => print(CLASSES);
   document.querySelectorAll('[data-pr]').forEach((b) => (b.onclick = () => print([b.dataset.pr])));
   document.querySelectorAll('[data-rg]').forEach((b) => (b.onclick = () => { if (confirmBox(b.dataset.rg + ' sinfi PIN-kodlari yangilansinmi? Eski varaqlar işlamay qoladi.')) act('regenPins', { cls: b.dataset.rg }, 'Yangilandi'); }));
+  document.querySelectorAll('[data-one]').forEach((b) => (b.onclick = async () => {
+    const k = b.dataset.k, full = D.roster[k][Number(b.dataset.one)];
+    try { const r = await call('regenPin', { cls: k, full }); await load(); render(); toast(full + ' — yangi PIN: ' + r.pin); }
+    catch (e) { toast(e.message); }
+  }));
 }
 
 function tShubha() {
