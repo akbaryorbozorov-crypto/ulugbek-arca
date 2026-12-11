@@ -144,3 +144,34 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.4; resize: none; 
 .pledge { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--card); border: 1.5px solid var(--line); font-size: 15px; line-height: 1.4; cursor: pointer; }
 .pledge input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--gold); }
 select.in { appearance: auto; }
+
+/* ---------- Animatsiyalar ---------- */
+#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
+.treebox .ov { position: absolute; inset: 0; width: 100%; height: 100%; }
+.treebox > div > svg:first-child { position: absolute; inset: 0; }
+@keyframes tw { 0%, 100% { opacity: .25 } 50% { opacity: 1 } }
+.bl { animation: tw 2.4s ease-in-out infinite; }
+.bulbs .bl:nth-child(3n) { animation-duration: 3.1s; }
+.bulbs .bl:nth-child(4n+1) { animation-duration: 1.9s; }
+@keyframes glowp { 0%, 100% { transform: scale(.85); opacity: .35 } 50% { transform: scale(1.15); opacity: .75 } }
+.topglow { transform-box: fill-box; transform-origin: center; animation: glowp 3.2s ease-in-out infinite; }
+.topglow.lit { animation-duration: 1.6s; }
+@keyframes sway { from { transform: rotate(-3.5deg) } to { transform: rotate(3.5deg) } }
+#orn .o { transform-box: fill-box; transform-origin: 50% 0; animation: sway var(--d, 3s) ease-in-out infinite alternate; cursor: pointer; }
+@keyframes bounce { 0% { transform: scale(1) } 30% { transform: scale(1.5) translateY(-3px) } 55% { transform: scale(.9) } 80% { transform: scale(1.12) } 100% { transform: scale(1) } }
+#orn .o.bounce { animation: bounce .7s ease-out, sway var(--d, 3s) ease-in-out .7s infinite alternate; }
+@keyframes dropIn { 0% { transform: translateY(-260px) scale(1.6); opacity: 0 } 60% { transform: translateY(6px) scale(1); opacity: 1 } 80% { transform: translateY(-3px) } 100% { transform: translateY(0) } }
+#orn .o.drop { animation: dropIn 1.3s cubic-bezier(.3,.7,.4,1) both, sway var(--d, 3s) ease-in-out 1.3s infinite alternate; }
+.sky .tw { animation: tw 3.4s ease-in-out infinite; }
+.sky .star { transform-box: fill-box; transform-origin: center; animation: tw 4s ease-in-out infinite; }
+@keyframes flash { 0% { transform: scale(.2); opacity: 0 } 40% { transform: scale(2.4); opacity: 1 } 100% { transform: scale(1); opacity: 1 } }
+.sky .star.flash { animation: flash 1.4s ease-out both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+#view > * { animation: fadeUp .35s ease both; }
+#view > *:nth-child(2) { animation-delay: .05s } #view > *:nth-child(3) { animation-delay: .1s } #view > *:nth-child(4) { animation-delay: .15s }
+.cta, .clsgrid button, .tabs button, .zoom button { transition: transform .12s ease, box-shadow .12s ease, background .2s; }
+.clsgrid button:active, .tabs button:active, .zoom button:active { transform: scale(.94); }
+.cta:hover:not([disabled]) { filter: brightness(1.05); }
+@keyframes pop { from { opacity: 0; transform: translate(-50%, 16px) scale(.96) } to { opacity: 1; transform: translate(-50%, 0) } }
+.pop:not([hidden]) { animation: pop .25s ease-out; }
+.toast:not([hidden]) { animation: pop .25s ease-out; }

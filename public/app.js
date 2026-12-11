@@ -103,7 +103,7 @@ let L = (me && me.cls.endsWith('-B')) ? 'ru' : (store.get('lang') || 'uz');
 let S = null;                         // /state javobi
 let P = null;                         // /puzzle javobi
 let slots = null, treeSvg = null;
-let view = 'arca', rTab = 'cls', welcome = null, skew = 0;
+let view = 'arca', rTab = 'cls', welcome = null, skew = 0, dropMine = false;
 const t = () => T[L];
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -178,16 +178,20 @@ function chrome() {
 const STAR_PTS = [[45, 22], [91, 22], [45, 78], [91, 78], [130, 22], [176, 22], [176, 78], [130, 78], [215, 22], [261, 22], [215, 78], [261, 78], [300, 22], [346, 22], [318, 78]];
 function skyHtml() {
   const st = S.stars.concat([{ d: 15, lit: S.final, done: S.final, today: false }]);
+  const litNow = st.map((x, i) => (x.lit ? i : -1)).filter((i) => i >= 0);
+  const seen = store.get('lit') || [];
+  const newLit = litNow.filter((i) => !seen.includes(i));
+  if (newLit.length) store.set('lit', litNow);
   const line = (a, b) => `<line x1="${STAR_PTS[a][0]}" y1="${STAR_PTS[a][1]}" x2="${STAR_PTS[b][0]}" y2="${STAR_PTS[b][1]}" stroke="${st[a].lit && st[b].lit ? 'var(--gold)' : '#3a5487'}" stroke-width="${st[a].lit && st[b].lit ? 1.5 : 1}" ${st[a].lit && st[b].lit ? '' : 'stroke-dasharray="2 4"'}/>`;
   const links = [[0, 1], [1, 2], [2, 3], [4, 5], [5, 6], [6, 7], [7, 4], [8, 9], [9, 10], [10, 11], [12, 13], [13, 14]].map(([a, b]) => line(a, b)).join('');
   const dots = st.map((s, i) => {
     const [x, y] = STAR_PTS[i];
-    if (s.lit) return `<circle cx="${x}" cy="${y}" r="11" fill="#ffe08a" opacity=".22"/><circle cx="${x}" cy="${y}" r="5" fill="#ffe08a"/>`;
+    if (s.lit) return `<g class="star${newLit.includes(i) ? ' flash' : ''}" style="animation-delay:${(-i * 0.4).toFixed(1)}s"><circle cx="${x}" cy="${y}" r="11" fill="#ffe08a" opacity=".22"/><circle cx="${x}" cy="${y}" r="5" fill="#ffe08a"/></g>`;
     if (s.today) return `<circle class="pulse" cx="${x}" cy="${y}" r="9" fill="none" stroke="var(--teal)" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${x}" cy="${y}" r="3.5" fill="var(--teal)"/>`;
     if (s.done) return `<circle cx="${x}" cy="${y}" r="3" fill="#56607a"/>`;
     return `<circle cx="${x}" cy="${y}" r="3" fill="#3a5487"/>`;
   }).join('');
-  const bg = [[20, 10], [110, 6], [200, 4], [372, 14], [290, 104], [12, 96], [370, 92], [160, 110], [240, 50], [100, 50]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1" fill="#fff" opacity=".5"/>`).join('');
+  const bg = [[20, 10], [110, 6], [200, 4], [372, 14], [290, 104], [12, 96], [370, 92], [160, 110], [240, 50], [100, 50], [330, 70], [60, 104], [250, 8]].map(([x, y], i) => `<circle class="tw" style="animation-delay:${(-i * 0.7).toFixed(1)}s" cx="${x}" cy="${y}" r="1.1" fill="#fff"/>`).join('');
   const lit = st.filter((s) => s.lit).length;
   let cap = t().sky(lit);
   if (S.day >= 1 && S.day <= S.days && !S.final) cap += t().skyToday(S.answeredToday);
@@ -221,7 +225,9 @@ function ornamentsSvg() {
     const B = o.c.endsWith('-B');
     const mine = myKey === o.n + '|' + o.c;
     const cap = o.g > 0 ? '#ffd76a' : '#c9a24a';
-    return `<g class="o" data-i="${i}" tabindex="0" role="button" aria-label="${esc(o.n)}, ${esc(o.c)}">
+    const dur = (2.4 + ((i * 37) % 17) / 10).toFixed(2), del = (-((i * 53) % 29) / 10).toFixed(1);
+    const drop = mine && dropMine ? ' drop' : '';
+    return `<g class="o${drop}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(o.n)}, ${esc(o.c)}" style="--d:${dur}s;animation-delay:${drop ? 0 : del}s">
       <line x1="${x}" y1="${(y - r - 4).toFixed(1)}" x2="${x}" y2="${(y - r).toFixed(1)}" stroke="#d9c38a" stroke-width=".5"/>
       <rect x="${(x - 1.6).toFixed(1)}" y="${(y - r - 1.6).toFixed(1)}" width="3.2" height="2.2" rx=".6" fill="${cap}"/>
       <circle cx="${x}" cy="${y}" r="${r.toFixed(2)}" fill="url(#og${g})"/>
@@ -236,16 +242,29 @@ function ornamentsSvg() {
 }
 function mountTree(box, holder) {
   holder.innerHTML = treeSvg;
-  const svg = holder.querySelector('svg');
-  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  const base = holder.querySelector('svg');
+  base.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  base.style.pointerEvents = 'none';
+  // Harakatlanadigan qatlam: o'yinchoqlar, chiroqlar, yulduz nuri — alohida SVG (asosiy archa qayta chizilmaydi)
+  const bulbs = [...base.querySelectorAll('circle[fill="url(#glw)"]')].filter((c) => c.getAttribute('r') === '6');
+  bulbs.forEach((c) => { c.style.display = 'none'; });
+  const tg = base.querySelector('#topglow'); if (tg) tg.style.display = 'none';
   const { defs, parts } = ornamentsSvg();
-  svg.querySelector('defs').insertAdjacentHTML('beforeend', defs);
-  svg.querySelector('#orn').innerHTML = parts;
-  if (S.final) { svg.querySelector('#topglow').setAttribute('opacity', '1'); svg.querySelector('#topglow').setAttribute('r', '40'); }
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 300 360');
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  svg.setAttribute('class', 'ov');
+  svg.innerHTML = `<defs><radialGradient id="glw2"><stop offset="0" stop-color="#ffd76a" stop-opacity=".8"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient>${defs}</defs>
+    <circle class="topglow${S.final ? ' lit' : ''}" cx="150" cy="30" r="${S.final ? 40 : 26}" fill="url(#glw2)"/>
+    <g class="bulbs">${bulbs.map((c, i) => `<circle class="bl" style="animation-delay:${(-(i * 0.37) % 2.4).toFixed(2)}s" cx="${c.getAttribute('cx')}" cy="${c.getAttribute('cy')}" r="6" fill="url(#glw2)"/>`).join('')}</g>
+    <g id="orn">${parts}</g>`;
+  holder.appendChild(svg);
+  const both = [base, svg];
   // Kattalashtirish / surish
   let vb = { x: 0, y: 0, w: 300, h: 360 };
   const set = () => {
-    svg.setAttribute('viewBox', `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`);
+    both.forEach((el) => el.setAttribute('viewBox', `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`));
     svg.querySelectorAll('.nm').forEach((n) => { n.style.display = vb.w < 170 ? '' : 'none'; });
   };
   const clamp = () => {
@@ -288,6 +307,8 @@ function mountTree(box, holder) {
 }
 function showOrn(i) {
   const o = S.orn[i]; if (!o) return;
+  const g = document.querySelector(`#orn .o[data-i="${i}"]`);
+  if (g) { g.classList.remove('bounce'); void g.getBoundingClientRect(); g.classList.add('bounce'); }
   const pop = $('#pop');
   pop.innerHTML = `<button class="x" type="button" aria-label="Yopish">×</button>
     <div class="h">${esc(o.n)} · <span>${esc(o.c)}</span></div>
@@ -391,9 +412,10 @@ function bindJoin() {
       const r = await api('register', { cls, full: sel.value, pin: $('#pin').value, wish: ws.value });
       me = r; store.set('me', r);
       L = r.cls.endsWith('-B') ? 'ru' : 'uz';
-      welcome = r.back ? 'back' : 'new';
+      welcome = r.back ? 'back' : null;
       await loadState(); await loadPuzzle();
-      go('men');
+      if (r.back) go('men');
+      else { dropMine = true; go('arca'); toast(t().welcome); setTimeout(() => { dropMine = false; }, 2500); }
     } catch (err) { er.innerHTML = tgLink(errText(err)); er.hidden = false; btn.disabled = false; }
   });
 }
@@ -556,6 +578,59 @@ function bindMen() {
   $('#outY').onclick = async () => { store.del('me'); me = null; P = null; await loadState(); go('arca'); };
 }
 
+// ---------- Effektlar: qor va konfetti ----------
+const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fx = { cv: null, ctx: null, flakes: [], bits: [], raf: 0, w: 0, h: 0 };
+function fxInit() {
+  if (calm || fx.cv) return;
+  const cv = document.createElement('canvas'); cv.id = 'fx'; cv.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(cv);
+  fx.cv = cv; fx.ctx = cv.getContext('2d');
+  const resize = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    fx.w = window.innerWidth; fx.h = window.innerHeight;
+    cv.width = fx.w * dpr; cv.height = fx.h * dpr; fx.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize(); window.addEventListener('resize', resize);
+  const n = (navigator.hardwareConcurrency || 4) <= 4 ? 34 : 60;
+  for (let i = 0; i < n; i++) fx.flakes.push({ x: Math.random() * fx.w, y: Math.random() * fx.h, r: 0.8 + Math.random() * 2.2, s: 0.3 + Math.random() * 0.8, p: Math.random() * 6.28, a: 0.35 + Math.random() * 0.5 });
+  fxLoop();
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(fx.raf); fx.raf = 0; } else if (!fx.raf) fxLoop(); });
+}
+function fxLoop() {
+  const c = fx.ctx; if (!c) return;
+  c.clearRect(0, 0, fx.w, fx.h);
+  for (const f of fx.flakes) {
+    f.y += f.s; f.p += 0.012; f.x += Math.sin(f.p) * 0.35;
+    if (f.y > fx.h + 4) { f.y = -4; f.x = Math.random() * fx.w; }
+    c.globalAlpha = f.a; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(f.x, f.y, f.r, 0, 6.283); c.fill();
+  }
+  for (let i = fx.bits.length - 1; i >= 0; i--) {
+    const b = fx.bits[i];
+    b.vy += 0.12; b.vx *= 0.99; b.x += b.vx; b.y += b.vy; b.rot += b.vr; b.life--;
+    if (b.life <= 0 || b.y > fx.h + 20) { fx.bits.splice(i, 1); continue; }
+    c.save(); c.globalAlpha = Math.min(1, b.life / 40); c.translate(b.x, b.y); c.rotate(b.rot); c.fillStyle = b.col; c.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); c.restore();
+  }
+  c.globalAlpha = 1;
+  fx.raf = requestAnimationFrame(fxLoop);
+}
+function confetti() {
+  if (calm || !fx.ctx) return;
+  const cols = ['#f0c35a', '#2bb3c0', '#e2574c', '#3f6fd1', '#a66ad9', '#ffffff'];
+  for (let i = 0; i < 140; i++) {
+    const left = i % 2 === 0;
+    fx.bits.push({ x: left ? -10 : fx.w + 10, y: fx.h * (0.45 + Math.random() * 0.3), vx: (left ? 1 : -1) * (4 + Math.random() * 7), vy: -(6 + Math.random() * 7), w: 6 + Math.random() * 6, h: 3 + Math.random() * 4, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, col: cols[i % cols.length], life: 150 + Math.random() * 60 });
+  }
+}
+// Kecha to'g'ri topgan bo'lsa — bir marta bayram qilamiz
+function celebrate() {
+  if (!P || !P.prev || !P.prev.ok || !me) return;
+  const k = 'cel:' + me.id + ':' + P.prev.day;
+  if (store.get(k)) return;
+  store.set(k, 1);
+  setTimeout(() => { confetti(); toast(P.prev.gold ? t().gold : t().right); }, 600);
+}
+
 // ---------- Boshqaruv ----------
 const VIEWS = { arca: [vArca, afterArca], jumboq: [vJumboq, bindJumboq], reyting: [vReyting, bindReyting], men: [vMen, bindMen] };
 function render() {
@@ -564,6 +639,7 @@ function render() {
   $('#view').innerHTML = v();
   $('#pop').hidden = true;
   b && b();
+  celebrate();
 }
 function go(v) { if (location.hash !== '#' + v) location.hash = v; else { view = v; render(); } }
 window.addEventListener('hashchange', () => { view = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'arca'; if (S) render(); window.scrollTo(0, 0); });
@@ -583,6 +659,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 (async () => {
   view = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'arca';
   $('#view').innerHTML = '<div class="spin">…</div>';
+  fxInit();
   try { await loadState(); await loadPuzzle(); render(); }
   catch (e) { $('#view').innerHTML = `<div class="box"><p>${esc(errText(e))}</p></div>`; }
 })();
