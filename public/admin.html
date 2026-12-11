@@ -147,7 +147,7 @@ function tOquv() {
     <div class="scroll" style="margin-top:10px"><table><thead><tr><th>F.I.Sh.</th><th>Arçada</th><th>Sinf</th><th>Tilak</th><th>Ball</th><th>Topgan</th><th></th></tr></thead><tbody>
     ${list.map((u) => `<tr data-id="${esc(u.id)}"><td><b>${esc(u.full)}</b></td><td>${esc(u.name)}</td><td>${esc(u.cls)}</td><td class="${u.hidden ? 'hid' : ''}">${esc(u.wish)}</td><td class="n">${u.pts}</td><td class="n">${u.solved}</td>
       <td style="white-space:nowrap"><button class="b sm ghost" data-a="hide">${u.hidden ? 'Körsatiş' : 'Yaşiriş'}</button> <button class="b sm ghost" data-a="ed">Tahrir</button> <button class="b sm red" data-a="del">Öçiriş</button></td></tr>`).join('')}
-    </tbody></table></div><p class="muted">«Yaşiriş» — tilak arçada körinmaydi, öquvçi qoladi. «Öçiriş» — öquvçining öyinçoği va javoblari öçadi; u PIN-kod bilan qaytadan qöşila oladi. PIN-kodini unutsa — «PIN-kodlar» bölimida bor.</p></div>`;
+    </tbody></table></div><p class="muted">«Yaşiriş» — tilak arçada körinmaydi, öquvçi qoladi. «Öçiriş» — öquvçining öyinçoği arçadan olinadi, javoblari arxivda saqlanadi; PIN-kod bilan qaytsa, avvalgi natijasi bilan tiklanadi. PIN-kodini unutsa — «PIN-kodlar» bölimida bor.</p></div>`;
   $('#fc').onchange = (e) => { fCls = e.target.value; tOquv(); };
   $('#fq').oninput = (e) => { fQ = e.target.value; const pos = e.target.selectionStart; tOquv(); const f = $('#fq'); f.focus(); f.setSelectionRange(pos, pos); };
   $('#csv').onclick = () => {

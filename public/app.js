@@ -15,13 +15,13 @@ const T = {
     cta: 'Bugungi jumboq', ctaJoin: 'Arçaga qöşil', ctaSeen: 'Javob berilgan — natija ertaga',
     pts: (p, s) => `${p} ball · ${s} ta jumboq`, noWish: '',
     joinT: 'Arçaga qöşil', joinLead: 'Sinfingni va ismingni tanla, sinf rahbaringdan olgan PIN-kodni yoz. Jumboqlar sinfingga mos keladi.',
-    pickL: 'Isming', pickPh: 'Röyxatdan tanla…', joinedMark: '(qöşilgan)', pinL: 'PIN-kod (sinf rahbaring bergan qoğozda)', pinPh: '4 ta raqam', backT: 'Sen allaqaçon qöşilgansan — PIN-kod bilan kir.', enter: 'Kiriş', pickCls: 'Avval sinfingni tanla',
+    pickL: 'Isming', pickPh: 'Röyxatdan tanla…', joinedMark: '(qöşilgan)', pinL: 'PIN-kod (sinf rahbaring bergan qoğozda)', pinPh: '4 ta raqam', backT: 'Sen avval röyxatdan ötgansan — natijalaring saqlangan. PIN-kod bilan kir. PIN-kodni unutgan bölsang, yangi kod uçun adminga murojaat qiling.', enter: 'Kiriş', pickCls: 'Avval sinfingni tanla',
     pledge: 'Javobni özim topaman: hech kimdan söramayman va internetdan qidirmayman.', otherDev: 'Boşqa telefondan kiriş uçun: sinfingni, ismingni tanla va PIN-kodingni yoz.',
     nameL: 'Ism va familiya', namePh: 'Masalan, Aziza Karimova', clsL: 'Sinfing', aHint: 'A sinflar — özbekça', bHint: 'B sinflar — на русском', fullS: 'töldi',
     wishL: 'Yangi yil tilaging', wishPh: 'Masalan: Hammaga omad va yaxşi baholar!', wishNote: 'Tilaging arçada hammaga körinadi',
     warn: 'Haqoratli yoki yomon söz bor tilak qabul qilinmaydi.', hang: 'Öyinçoqni osiş',
     haveCode: 'Boşqa telefondan kirmoqçimisan? Kiriş kodingni yoz:', codeL: 'Kiriş kodi', codeBtn: 'Kiriş',
-    welcome: 'Öyinçoğing arçaga osildi!', welcomeCode: 'Kiriş kodingni saqlab qöy — boşqa telefondan kiriş uçun kerak böladi:',
+    welcome: 'Öyinçoğing arçaga osildi!', welcomeBack: 'Sen avval röyxatdan ötgansan — natijalaring saqlangan. Xush kelibsan!', welcomeCode: 'Kiriş kodingni saqlab qöy — boşqa telefondan kiriş uçun kerak böladi:',
     qT: 'Bugungi jumboq', forCls: (c) => `${c} sinf uçun`, ansL: 'Javobing', ansPh: 'Javobni yoz', send: 'Javobni yuboriş',
     rule: 'Bitta uriniş. Tögri javob ertaga soat 08:00 da oçiladi.', closesIn: 'Jumboq yopilişiga:',
     openT: (m) => `Jumboqni oçganingdan keyin javob uçun ${m} daqiqa vaqting böladi. Tayyor bölganingda oç.`, openBtn: 'Jumboqni oçiş', openUntil: (h) => `Bugungi jumboq soat ${h} gaça oçiq.`,
@@ -42,7 +42,7 @@ const T = {
     err: {
       name: 'Ismingni röyxatdan tanla.', badname: 'Ismda nomaqbul söz bor.', badwish: 'Tilagingda nomaqbul söz bor. Iltimos, boşqaça yoz.',
       wish: 'Tilak yoz (kamida 3 ta harf).', full: 'Bu sinf töldi. Adminga murojaat qiling.', exists: 'Bu sinfda bu ism allaqaçon bor. Agar bu sen bölsang, pastda kiriş kodingni yoz.',
-      code: 'Kod notögri.', pin: 'PIN-kod notögri.', pinlock: 'Juda köp notögri urinish. 15 daqiqadan keyin qayta urinib kör.', final: 'Tanlov yakunlangan.', net: 'Internet bilan muammo. Qayta urinib kör.', cls: 'Sinfingni tanla.', already: 'Bugun javob berib bölgansan.',
+      code: 'Kod notögri.', pin: 'PIN-kod notögri. Yangi kod uçun adminga murojaat qiling.', pinlock: 'Juda köp notögri urinish. 15 daqiqadan keyin qayta urinib kör yoki yangi kod uçun adminga murojaat qiling.', final: 'Tanlov yakunlangan.', net: 'Internet bilan muammo. Qayta urinib kör.', cls: 'Sinfingni tanla.', already: 'Bugun javob berib bölgansan.',
       closed: 'Bu jumboq yopilgan.', notfinalist: 'Sen finalçi emassan.', late: 'Vaqt tugadi — javob qabul qilinmadi.', notopen: 'Avval jumboqni oç.', paused: 'Jumboqlar vaqtinça töxtatilgan.', empty: 'Javobni yoz.', auth: 'Qayta kiriş kerak.', nodb: 'Sayt hali sozlanmoqda. Birozdan keyin kiring.', server: 'Serverda xatolik. Birozdan keyin urinib kör.',
     },
   },
@@ -57,13 +57,13 @@ const T = {
     cta: 'Задание дня', ctaJoin: 'Повесить игрушку', ctaSeen: 'Ответ отправлен — итог завтра',
     pts: (p, s) => `${p} баллов · решено ${s}`, noWish: '',
     joinT: 'Присоединяйся', joinLead: 'Выбери класс и своё имя, введи PIN-код с листочка от классного руководителя. Задания будут для твоего класса.',
-    pickL: 'Твоё имя', pickPh: 'Выбери из списка…', joinedMark: '(уже на ёлке)', pinL: 'PIN-код (на листочке от классного руководителя)', pinPh: '4 цифры', backT: 'Ты уже на ёлке — войди с PIN-кодом.', enter: 'Войти', pickCls: 'Сначала выбери класс',
+    pickL: 'Твоё имя', pickPh: 'Выбери из списка…', joinedMark: '(уже на ёлке)', pinL: 'PIN-код (на листочке от классного руководителя)', pinPh: '4 цифры', backT: 'Ты уже регистрировался(ась) — результаты сохранены. Войди с PIN-кодом. Если забыл(а) PIN-код, обратитесь к администратору за новым кодом.', enter: 'Войти', pickCls: 'Сначала выбери класс',
     pledge: 'Я найду ответ сам(а): ни у кого не спрошу и не буду искать в интернете.', otherDev: 'Чтобы войти с другого телефона: выбери класс, имя и введи PIN-код.',
     nameL: 'Имя и фамилия', namePh: 'Например, Азиза Каримова', clsL: 'Твой класс', aHint: 'A классы — özbekça', bHint: 'Б классы — на русском', fullS: 'мест нет',
     wishL: 'Новогоднее пожелание', wishPh: 'Например: Всем удачи и хороших оценок!', wishNote: 'Пожелание увидят все на ёлке',
     warn: 'Пожелания с грубыми или оскорбительными словами не принимаются.', hang: 'Повесить игрушку',
     haveCode: 'Входишь с другого телефона? Введи свой код:', codeL: 'Код входа', codeBtn: 'Войти',
-    welcome: 'Твоя игрушка на ёлке!', welcomeCode: 'Сохрани код входа — он нужен, чтобы войти с другого телефона:',
+    welcome: 'Твоя игрушка на ёлке!', welcomeBack: 'Ты уже регистрировался(ась) — твои результаты сохранены. С возвращением!', welcomeCode: 'Сохрани код входа — он нужен, чтобы войти с другого телефона:',
     qT: 'Задание дня', forCls: (c) => `для ${c} класса`, ansL: 'Твой ответ', ansPh: 'Напиши ответ', send: 'Отправить ответ',
     rule: 'Одна попытка. Правильный ответ откроется завтра в 08:00.', closesIn: 'До закрытия:',
     openT: (m) => `После открытия задания у тебя будет ${m} мин. на ответ. Открывай, когда будешь готов(а).`, openBtn: 'Открыть задание', openUntil: (h) => `Сегодняшнее задание открыто до ${h}.`,
@@ -84,7 +84,7 @@ const T = {
     err: {
       name: 'Выбери своё имя из списка.', badname: 'В имени недопустимое слово.', badwish: 'В пожелании недопустимое слово. Напиши, пожалуйста, иначе.',
       wish: 'Напиши пожелание (не меньше 3 букв).', full: 'В этом классе больше нет мест. Обратитесь к администратору.', exists: 'В этом классе уже есть такое имя. Если это ты — введи код входа ниже.',
-      code: 'Неверный код.', pin: 'Неверный PIN-код.', pinlock: 'Слишком много неверных попыток. Попробуй через 15 минут.', final: 'Конкурс завершён.', net: 'Проблема с интернетом. Попробуй ещё раз.', cls: 'Выбери класс.', already: 'Сегодня ты уже ответил(а).',
+      code: 'Неверный код.', pin: 'Неверный PIN-код. Обратитесь к администратору за новым кодом.', pinlock: 'Слишком много неверных попыток. Попробуй через 15 минут или обратитесь к администратору за новым кодом.', final: 'Конкурс завершён.', net: 'Проблема с интернетом. Попробуй ещё раз.', cls: 'Выбери класс.', already: 'Сегодня ты уже ответил(а).',
       closed: 'Задание закрыто.', notfinalist: 'Ты не финалист.', late: 'Время вышло — ответ не принят.', notopen: 'Сначала открой задание.', paused: 'Задания временно приостановлены.', empty: 'Напиши ответ.', auth: 'Нужно войти заново.', nodb: 'Сайт ещё настраивается. Зайди чуть позже.', server: 'Ошибка сервера. Попробуй чуть позже.',
     },
   },
@@ -384,9 +384,9 @@ function bindJoin() {
       const r = await api('register', { cls, full: sel.value, pin: $('#pin').value, wish: ws.value });
       me = r; store.set('me', r);
       L = r.cls.endsWith('-B') ? 'ru' : 'uz';
-      welcome = !r.back;
+      welcome = r.back ? 'back' : 'new';
       await loadState(); await loadPuzzle();
-      go(r.back ? 'arca' : 'men');
+      go('men');
     } catch (err) { er.textContent = errText(err); er.hidden = false; btn.disabled = false; }
   });
 }
@@ -527,7 +527,7 @@ function vMen() {
   if (!me || !S.me) return vJoin();
   const x = t(), m = S.me;
   let h = '';
-  if (welcome) h += `<div class="form"><div class="ok"><b style="font-size:18px">${esc(x.welcome)}</b></div></div>`;
+  if (welcome) h += `<div class="form"><div class="ok"><b style="font-size:18px">${esc(welcome === 'back' ? x.welcomeBack : x.welcome)}</b></div></div>`;
   h += `<div class="band"><h2>${esc(x.menT)}</h2><p class="meta" style="margin-top:8px">${esc(m.name)} · <b>${esc(m.cls)}</b></p></div>
     <div class="grid4"><div class="stat"><b>${m.pts}</b><span>${esc(x.sPts)}</span></div><div class="stat"><b>${m.solved}</b><span>${esc(x.sSolved)}</span></div>
     <div class="stat"><b>${m.gold}</b><span>${esc(x.sGold)}</span></div><div class="stat"><b>${m.best}</b><span>${esc(x.sStreak)}</span></div></div>`;
