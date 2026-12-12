@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sinf faolligi — Mirzo Uluğbek arçasi</title>
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<script src="/monitor.js"></script>
+<style>
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: #f5f2ea; color: #1a2340; font: 15px/1.5 Nunito, system-ui, sans-serif; }
+header { background: #0a1633; color: #f4ecd8; padding: 14px 18px; }
+header h1 { margin: 0; font: 700 22px Philosopher, serif; color: #f0c35a; }
+header p { margin: 4px 0 0; color: #a9b8d6; font-size: 13px; }
+main { max-width: 760px; margin: 0 auto; padding: 16px; }
+.top { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 12px; }
+select, button.r { height: 40px; border-radius: 10px; border: 1.5px solid #e2dccb; background: #fff; padding: 0 10px; font: inherit; }
+.muted { color: #5b6480; font-size: 13px; }
+.err { padding: 16px; background: #fde8e6; border-radius: 12px; color: #7a1f17; }
+</style>
+</head>
+<body>
+<header><h1 id="h1">Mirzo Uluğbek arçasi</h1><p id="hp">Sinf faolligi</p></header>
+<main id="m"><p class="muted">…</p></main>
+<script>
+{
+const k = new URLSearchParams(location.search).get('k') || '';
+let day = 0, timer = null;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function load() {
+  let d;
+  try {
+    const r = await fetch('/api?a=sinf&k=' + encodeURIComponent(k) + (day ? '&d=' + day : ''));
+    d = await r.json(); if (!r.ok) throw new Error(d.error);
+  } catch (e) { $('#m').innerHTML = '<div class="err">Havola notögri yoki eskirgan. Adminga murojaat qiling. / Ссылка неверна или устарела.</div>'; return; }
+  const ru = d.cls.endsWith('-B'), L = ru ? 'ru' : 'uz';
+  document.documentElement.lang = L;
+  $('#h1').textContent = ru ? 'Ёлка Мирзо Улугбека' : 'Mirzo Uluğbek arçasi';
+  $('#hp').textContent = (ru ? 'Активность класса ' : 'Sinf faolligi · ') + d.cls + ' · ' + d.teacher;
+  const isToday = d.day === d.cur && d.started && d.answerUntil;
+  const until = d.answerUntil ? Monitor.hm(d.answerUntil) : '22:00';
+  const dayName = (i) => ru ? `День ${i} (${11 + i} декабря)` : `${i}-kun (${11 + i}-dekabr)`;
+  $('#m').innerHTML = `<style>${Monitor.CSS}</style>
+    <div class="top"><select id="ds">${Array.from({ length: d.cur }, (_, i) => `<option value="${i + 1}" ${i + 1 === d.day ? 'selected' : ''}>${esc(dayName(i + 1))}</option>`).join('')}</select>
+    <button class="r" id="rf" type="button">${ru ? 'Обновить' : 'Yangilaş'}</button></div>
+    ${!d.started ? `<p class="muted">${ru ? 'Конкурс ещё не начался.' : 'Tanlov hali boşlanmagan.'}</p>` : ''}
+    ${Monitor.card(d, { lang: L, today: isToday, full: true })}
+    <p class="muted">${ru ? 'Здесь видно только участие — правильность ответов не показывается. Страница обновляется каждую минуту.' : 'Bu yerda faqat qatnaşganlik körinadi — javob tögri yoki notögriligi körsatilmaydi. Sahifa har daqiqada yangilanadi.'}</p>`;
+  $('#ds').onchange = (e) => { day = Number(e.target.value); load(); };
+  $('#rf').onclick = load;
+  const rb = document.querySelector('[data-rem]');
+  if (rb) rb.onclick = () => Monitor.copy(Monitor.reminder(d, { lang: L, until, url: location.origin }), rb, L);
+}
+load();
+timer = setInterval(() => { if (document.visibilityState === 'visible') load(); }, 60000);
+}
+</script>
+</body>
+</html>

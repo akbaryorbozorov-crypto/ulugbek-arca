@@ -212,3 +212,9 @@ html[data-theme=day] .nav a { color: var(--muted); }
 html[data-theme=day] .nav a[aria-current="page"] { color: var(--goldT); }
 html[data-theme=day] .cta { color: var(--ink); }
 html[data-theme=day] .cta.ghost { color: var(--fg); }
+
+.prow .pt.tm { width: 76px; font-variant-numeric: tabular-nums; font-size: 14px; }
+.prow.me { background: rgba(240,195,90,.22); margin: 0 -10px; padding: 0 10px; border-radius: 10px; }
+.fdays { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 18px 0; }
+.fdays button { min-width: 34px; height: 30px; border-radius: 15px; border: 1px solid var(--dash, rgba(255,255,255,.2)); background: transparent; color: var(--fg, #fff); font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; }
+.fdays button[aria-pressed=true] { background: var(--gold); color: #1b1404; border-color: var(--gold); }

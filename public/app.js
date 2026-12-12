@@ -33,7 +33,7 @@ const T = {
     paused: 'Jumboqlar vaqtinça töxtatilgan. Birozdan keyin qayta kir.', needJoin: 'Jumboq yeçiş uçun avval arçaga qöşil.',
     streak: (n) => `${n} kunlik seriya`, day: (d) => `${d}-kun`, dateOf: (d) => `${11 + d}-dekabr`, kun: 'kun',
     rT: 'Reyting', tCls: 'Sinflar', tPup: 'Öquvçilar', clsNote: (u) => `Bir öquvçiga örtaça ball · ${u} kun natijasi`,
-    noneYet: 'Natijalar birinçi kun yopilgandan keyin (13-dekabr, 08:00) paydo böladi.', topT: 'Eng yaxşi öquvçilar', ball: 'ball', myPlace: (p, t) => `Sening öring: ${p} / ${t}`,
+    noneYet: 'Natijalar birinçi kun yopilgandan keyin (13-dekabr, 08:00) paydo böladi.', topT: 'Eng yaxşi öquvçilar', fastT: (d) => `${d} – birinçi tögri javob bergan 10 nafar`, fastNone: 'Bu kuni tögri javob bölmadi.', fastSoon: 'Har kuni soat 08:00 da kecha birinçi tögri javob bergan 10 nafar şu yerda çiqadi.', allT: 'Umumiy reyting', ball: 'ball', myPlace: (p, t) => `Sening öring: ${p} / ${t}`,
     menT: 'Mening sahifam', sPts: 'Ball', sSolved: 'Topilgan jumboq', sGold: 'Oltin şar', sStreak: 'Eng uzun seriya',
     codeT: 'Kiriş kodi', codeNote: 'Boşqa telefondan kiriş uçun shu kodni yoz. Uni hech kimga berma.', histT: 'Kunlar',
     myWish: 'Tilaging', wishHidden: 'Admin tomonidan yaşirilgan', logout: 'Bu telefondan çiqiş', logoutQ: 'PIN-kodingni bilasanmi? Çiqqandan keyin faqat PIN-kod bilan kira olasan.', yes: 'Ha, çiqiş', no: 'Yöq',
@@ -75,7 +75,7 @@ const T = {
     paused: 'Задания временно приостановлены. Зайди чуть позже.', needJoin: 'Чтобы решать задания, сначала повесь свою игрушку.',
     streak: (n) => `${n} дн. подряд`, day: (d) => `День ${d}`, dateOf: (d) => `${11 + d} декабря`, kun: 'дн.',
     rT: 'Рейтинг', tCls: 'Классы', tPup: 'Ученики', clsNote: (u) => `Средний балл на ученика · итоги ${u} дн.`,
-    noneYet: 'Результаты появятся после закрытия первого дня (13 декабря, 08:00).', topT: 'Лучшие ученики', ball: 'балл.', myPlace: (p, t) => `Твоё место: ${p} / ${t}`,
+    noneYet: 'Результаты появятся после закрытия первого дня (13 декабря, 08:00).', topT: 'Лучшие ученики', fastT: (d) => `${d} – первые 10 правильных ответов`, fastNone: 'В этот день правильных ответов не было.', fastSoon: 'Каждый день в 08:00 здесь появятся 10 учеников, первыми ответивших правильно накануне.', allT: 'Общий рейтинг', ball: 'балл.', myPlace: (p, t) => `Твоё место: ${p} / ${t}`,
     menT: 'Моя страница', sPts: 'Баллы', sSolved: 'Решено заданий', sGold: 'Золотые шары', sStreak: 'Лучшая серия',
     codeT: 'Код входа', codeNote: 'Введи этот код, чтобы войти с другого телефона. Никому его не давай.', histT: 'Дни',
     myWish: 'Твоё пожелание', wishHidden: 'Скрыто администратором', logout: 'Выйти на этом телефоне', logoutQ: 'Ты помнишь PIN-код? После выхода войти можно только с PIN-кодом.', yes: 'Да, выйти', no: 'Нет',
@@ -114,7 +114,7 @@ function applyTheme() {
 let S = null;                         // /state javobi
 let P = null;                         // /puzzle javobi
 let slots = null, treeSvg = null;
-let view = 'arca', rTab = 'cls', welcome = null, skew = 0, dropMine = false;
+let view = 'arca', rTab = 'cls', fDay = 0, welcome = null, skew = 0, dropMine = false;
 const t = () => T[L];
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -548,7 +548,7 @@ function vReyting() {
   const x = t();
   let h = `<div class="band"><h2>${esc(x.rT)}</h2></div>
     <div class="tabs" role="tablist"><button role="tab" data-tab="cls" aria-selected="${rTab === 'cls'}">${esc(x.tCls)}</button><button role="tab" data-tab="pup" aria-selected="${rTab === 'pup'}">${esc(x.tPup)}</button></div>`;
-  if (!S.upto) h += `<div class="box"><p>${esc(x.noneYet)}</p></div>`;
+  if (!S.upto) h += `<div class="box"><p>${esc(x.noneYet)}</p>${rTab === 'pup' ? `<p class="small" style="margin:8px 0 0">⚡ ${esc(x.fastSoon)}</p>` : ''}</div>`;
   if (rTab === 'cls') {
     const max = Math.max(1, ...S.classes.map((c) => c.avg));
     const cols = ['var(--gold)', 'var(--teal)', '#5b8def'];
@@ -558,6 +558,16 @@ function vReyting() {
       <span class="v">${c.avg.toFixed(1)}</span></div>`).join('') + '</div>';
   } else {
     const medal = ['#f0c35a', '#cfd6e4', '#e0a36a'];
+    const fd = Object.keys(S.fast || {}).map(Number);
+    if (fd.length) {
+      if (!fd.includes(fDay)) fDay = Math.max(...fd);
+      const hms = (ms) => new Date(ms + 5 * 3600000).toISOString().slice(11, 19);
+      const rows = S.fast[fDay];
+      h += `<p class="band l fastT" style="margin:16px 0 0">⚡ ${esc(x.fastT(x.dateOf(fDay)))}</p>`;
+      if (fd.length > 1) h += `<div class="fdays">${fd.map((d) => `<button type="button" data-fd="${d}" aria-pressed="${d === fDay}">${d}</button>`).join('')}</div>`;
+      h += `<div class="list">${rows.length ? rows.map((p, i) => `<div class="prow${S.me && S.me.name === p.n && S.me.cls === p.c ? ' me' : ''}"><span class="r" style="${i < 3 ? `background:${medal[i]}` : ''}">${i + 1}</span><span class="nm">${esc(p.n)}</span><span class="cl">${esc(p.c)}</span><span class="pt tm">${hms(p.t)}</span></div>`).join('') : `<p class="small" style="color:#5b6480">${esc(x.fastNone)}</p>`}</div>`;
+      h += `<p class="band l" style="margin:18px 0 0">${esc(x.allT)}</p>`;
+    }
     h += `<div class="list">${S.top.length ? S.top.map((p, i) => `<div class="prow"><span class="r" style="${i < 3 ? `background:${medal[i]}` : ''}">${i + 1}</span><span class="nm">${esc(p.n)}</span><span class="cl">${esc(p.c)}</span><span class="pt">${p.p} ${esc(x.ball)}</span></div>`).join('') : `<p class="small" style="color:#5b6480">—</p>`}</div>`;
     if (S.me) h += `<p class="band small" style="margin-top:10px">${esc(x.myPlace(S.me.place, S.me.total))} · ${S.me.pts} ${esc(x.ball)}</p>`;
   }
@@ -565,6 +575,7 @@ function vReyting() {
 }
 function bindReyting() {
   document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => { rTab = b.dataset.tab; render(); }));
+  document.querySelectorAll('[data-fd]').forEach((b) => b.addEventListener('click', () => { fDay = Number(b.dataset.fd); render(); }));
 }
 
 function vMen() {

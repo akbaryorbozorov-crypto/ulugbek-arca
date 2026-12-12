@@ -7,6 +7,7 @@
 <title>Admin — Mirzo Uluğbek arçasi</title>
 <link rel="icon" href="/icon.png">
 <link rel="stylesheet" href="/fonts/fonts.css">
+<script src="/monitor.js"></script>
 <style>
 :root { --bg: #f5f2ea; --card: #fff; --ink: #1a2340; --muted: #5b6480; --line: #e2dccb; --navy: #0a1633; --gold: #c8952c; --teal: #1d8f9a; --red: #c0392b; --green: #1f8a5b; }
 * { box-sizing: border-box; min-width: 0; }
@@ -90,7 +91,7 @@ function loginView() {
   };
 }
 
-const TABS = [['umumiy', 'Umumiy'], ['oquvchilar', 'Öquvçilar'], ['shubhali', 'Shubhali'], ['sinflar', 'Sinflar'], ['pin', 'PIN-kodlar'], ['jumboqlar', 'Jumboqlar'], ['final', 'Final'], ['korinish', 'Körinish'], ['sertifikat', 'Sertifikat'], ['xavfli', 'Tozalaş']];
+const TABS = [['umumiy', 'Umumiy'], ['bugun', 'Bugun'], ['oquvchilar', 'Öquvçilar'], ['shubhali', 'Shubhali'], ['sinflar', 'Sinflar'], ['pin', 'PIN-kodlar'], ['jumboqlar', 'Jumboqlar'], ['final', 'Final'], ['korinish', 'Körinish'], ['sertifikat', 'Sertifikat'], ['xavfli', 'Tozalaş']];
 function render() {
   const ck = D.clock;
   const dayTxt = ck.day < 1 ? 'Hali boşlanmagan' : ck.day > 14 ? 'Tugagan' : ck.day + '-kun ' + (ck.test ? '(sinov rejimi)' : '');
@@ -101,7 +102,33 @@ function render() {
   document.querySelectorAll('nav.tabs button').forEach((b) => (b.onclick = () => { tab = b.dataset.t; render(); }));
   $('#rf').onclick = async () => { await load(); render(); toast('Yangilandi'); };
   $('#lo').onclick = () => { sessionStorage.removeItem('arca-admin'); pass = ''; loginView(); };
-  ({ umumiy: tUmumiy, oquvchilar: tOquv, shubhali: tShubha, sinflar: tSinf, pin: tPin, jumboqlar: tJumboq, final: tFinal, korinish: tLook, sertifikat: tCert, xavfli: tReset })[tab]();
+  ({ umumiy: tUmumiy, bugun: tBugun, oquvchilar: tOquv, shubhali: tShubha, sinflar: tSinf, pin: tPin, jumboqlar: tJumboq, final: tFinal, korinish: tLook, sertifikat: tCert, xavfli: tReset })[tab]();
+}
+
+let bDay = 0, bTimer = null, bData = null;
+async function tBugun() {
+  clearInterval(bTimer);
+  try { bData = await call('today', { day: bDay }); } catch (e) { $('#m').innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
+  if (tab !== 'bugun') return;
+  const D2 = bData, isToday = D2.day === D2.cur && D2.started;
+  const until = D2.answerUntil ? Monitor.hm(D2.answerUntil) : '22:00';
+  const tot = D2.classes.reduce((a, c) => a + c.total, 0), done = D2.classes.reduce((a, c) => a + c.done, 0);
+  const sorted = [...D2.classes].sort((a, b) => b.done / (b.total || 1) - a.done / (a.total || 1));
+  const site = location.origin;
+  $('#m').innerHTML = `<style>${Monitor.CSS}</style>
+    <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${D2.started ? D2.day + '-kun · ' + (11 + D2.day) + '-dekabr' : 'Tanlov hali boşlanmagan'}</h2>
+      <div class="row"><select id="bd" style="width:200px">${Array.from({ length: D2.cur }, (_, i) => `<option value="${i + 1}" ${i + 1 === D2.day ? 'selected' : ''}>${i + 1}-kun (${12 + i}-dekabr)</option>`).join('')}</select><button class="b sm ghost" id="brf">Yangilaş</button></div></div>
+      <div class="grid" style="margin-top:12px"><div class="kpi"><b>${done} / ${tot}</b><span class="muted">javob bergan öquvçi (${tot ? Math.round(done / tot * 100) : 0}%)</span></div>
+      <div class="kpi"><b>${D2.classes.reduce((a, c) => a + c.joined, 0)}</b><span class="muted">arçaga qöşilgan</span></div>
+      <div class="kpi"><b>${isToday ? until : '—'}</b><span class="muted">${isToday ? 'jumboq yopiladi' : 'kun yopilgan'}</span></div></div>
+      <p class="muted">Bu yerda faqat qatnaşganlik körinadi — javob tögri yoki notögriligi körsatilmaydi. Sahifa har daqiqada özi yangilanadi.${isToday ? ' «Eslatma matnini nusxalaş» — sinf guruhi uçun tayyor xabar.' : ''}</p></div>
+    ${sorted.map((c) => Monitor.card(c, { lang: 'uz', today: isToday, full: true }) + `<div class="row" style="margin:-4px 0 16px"><span class="muted">Sinf rahbari havolasi:</span><code style="font-size:12px">${esc(site + '/sinf.html?k=' + D2.links[c.cls])}</code><button class="b sm ghost" data-lk="${c.cls}">Nusxalaş</button><button class="b sm ghost" data-rl="${c.cls}">Yangilaş</button></div>`).join('')}`;
+  $('#bd').onchange = (e) => { bDay = Number(e.target.value); tBugun(); };
+  $('#brf').onclick = () => tBugun();
+  document.querySelectorAll('[data-rem]').forEach((b) => (b.onclick = () => { const c = D2.classes.find((x) => x.cls === b.dataset.rem); Monitor.copy(Monitor.reminder(c, { lang: c.cls.endsWith('-B') ? 'ru' : 'uz', until, url: site }), b, 'uz'); }));
+  document.querySelectorAll('[data-lk]').forEach((b) => (b.onclick = () => Monitor.copy(site + '/sinf.html?k=' + D2.links[b.dataset.lk], b, 'uz')));
+  document.querySelectorAll('[data-rl]').forEach((b) => (b.onclick = async () => { if (!confirmBox(b.dataset.rl + ' sinfi rahbarining havolasi yangilansinmi? Eskisi işlamay qoladi.')) return; try { await call('regenLink', { cls: b.dataset.rl }); toast('Yangi havola tayyor'); tBugun(); } catch (e) { toast(e.message); } }));
+  bTimer = setInterval(() => { if (tab === 'bugun' && document.visibilityState === 'visible') tBugun(); }, 60000);
 }
 
 function tUmumiy() {
