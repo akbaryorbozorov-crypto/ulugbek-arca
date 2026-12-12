@@ -319,8 +319,8 @@ function mountTree(box, holder) {
   box.querySelector('.zout').onclick = () => zoomAt(1 / 1.6, vb.x + vb.w / 2, vb.y + vb.h / 2);
   svg.addEventListener('wheel', (e) => { e.preventDefault(); const [x, y] = toSvg(e.clientX, e.clientY); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, x, y); }, { passive: false });
   svg.addEventListener('dblclick', (e) => { const [x, y] = toSvg(e.clientX, e.clientY); zoomAt(vb.w > 120 ? 2.2 : 1 / 2.2, x, y); });
-  const pts = new Map(); let last = null, moved = 0;
-  svg.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, [e.clientX, e.clientY]); last = null; moved = 0; try { svg.setPointerCapture(e.pointerId); } catch { /* yo'q */ } });
+  const pts = new Map(); let last = null, moved = 0, downT = null;
+  svg.addEventListener('pointerdown', (e) => { downT = (e.target.closest && e.target.closest('.o')) || document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.o') || null; pts.set(e.pointerId, [e.clientX, e.clientY]); last = null; moved = 0; try { svg.setPointerCapture(e.pointerId); } catch { /* yo'q */ } });
   svg.addEventListener('pointermove', (e) => {
     if (!pts.has(e.pointerId)) return;
     const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
@@ -336,9 +336,10 @@ function mountTree(box, holder) {
   });
   const up = (e) => { pts.delete(e.pointerId); if (pts.size < 2) last = null; };
   svg.addEventListener('pointerup', (e) => {
-    const target = e.target.closest && e.target.closest('.o');
+    const target = (e.target.closest && e.target.closest('.o')) || downT;
     up(e);
     if (moved < 8 && target) showOrn(Number(target.dataset.i));
+    else hidePop();
   });
   svg.addEventListener('pointercancel', up);
   svg.addEventListener('keydown', (e) => { const g = e.target.closest('.o'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); showOrn(Number(g.dataset.i)); } });
@@ -353,7 +354,29 @@ function showOrn(i) {
     ${o.w ? `<div class="w">«${esc(o.w)}»</div>` : ''}
     <div class="s">${esc(t().pts(o.p, o.s))}${o.g ? ' · ★ ' + o.g : ''}</div>`;
   pop.hidden = false;
-  pop.querySelector('.x').onclick = () => { pop.hidden = true; };
+  pop.querySelector('.x').onclick = () => hidePop();
+  // Mockupdagidek: tilak pufakchasi sharning yonida chiqadi, shar halqa bilan belgilanadi
+  const c = g && g.querySelector('circle');
+  document.querySelectorAll('.selring').forEach((n) => n.remove());
+  if (c && g.getBoundingClientRect().width) {
+    const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    ring.setAttribute('class', 'selring'); ring.setAttribute('cx', c.getAttribute('cx')); ring.setAttribute('cy', c.getAttribute('cy'));
+    ring.setAttribute('r', (Number(c.getAttribute('r')) + 2.2).toFixed(1));
+    g.parentNode.appendChild(ring);
+    const rr = c.getBoundingClientRect();
+    pop.classList.add('bub');
+    const pw = pop.offsetWidth, ph = pop.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+    let left = rr.right + 12, side = 'l';
+    if (left + pw > vw - 8) { left = rr.left - 12 - pw; side = 'r'; }
+    if (left < 8) { left = Math.max(8, Math.min(vw - pw - 8, rr.left + rr.width / 2 - pw / 2)); side = 'n'; }
+    let top = side === 'n' ? (rr.top - ph - 14 > 70 ? rr.top - ph - 14 : rr.bottom + 14) : rr.top + rr.height / 2 - ph / 2;
+    top = Math.max(70, Math.min(vh - ph - 90, top));
+    pop.style.left = left + 'px'; pop.style.top = top + 'px'; pop.dataset.side = side;
+  } else { pop.classList.remove('bub'); pop.style.left = pop.style.top = ''; }
+}
+function hidePop() {
+  const pop = $('#pop'); if (pop) pop.hidden = true;
+  document.querySelectorAll('.selring').forEach((n) => n.remove());
 }
 
 // ---------- Ko'rinishlar ----------
@@ -382,7 +405,7 @@ function vArca() {
       <div class="zoom"><button class="zin" type="button" aria-label="+">+</button><button class="zout" type="button" aria-label="−">−</button></div>
     </div>
     <div class="legend">${legend}</div>
-    <div class="stats"><span>${t().hung(S.orn.length)}</span><span>${t().lead(esc(lead))}</span></div>
+    <div class="stats"><span>${t().hung(S.orn.filter((o) => o.w).length)}</span><span>${t().lead(esc(lead))}</span></div>
     <div class="band" style="margin-top:14px">${cta}</div>`;
 }
 async function afterArca() {
@@ -692,6 +715,7 @@ function render() {
   celebrate();
 }
 function go(v) { if (location.hash !== '#' + v) location.hash = v; else { view = v; render(); } }
+window.addEventListener('scroll', () => { if (!$('#pop').hidden && $('#pop').classList.contains('bub')) hidePop(); }, { passive: true });
 window.addEventListener('hashchange', () => { view = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'arca'; if (S) render(); window.scrollTo(0, 0); });
 $('#langBtn').addEventListener('click', () => { L = L === 'uz' ? 'ru' : 'uz'; store.set('lang', L); if (S) { applyLook(); render(); } });
 $('#meChip').addEventListener('click', () => go('men'));
