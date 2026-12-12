@@ -13,7 +13,7 @@ const T = {
     hint: 'Kattalaştiring yoki öyinçoqni bosing', legend: 'Rang — sinf · kattaligi — topilgan jumboqlar',
     hung: (n) => `<b>${n}</b> öyinçoq osildi`, lead: (c) => `Yetakçi sinf: <b class="t">${c}</b>`,
     cta: 'Bugungi jumboq', ctaJoin: 'Arçaga qöşil', ctaSeen: 'Javob berilgan — natija ertaga',
-    pts: (p, s) => `${p} ball · ${s} ta jumboq`, noWish: '',
+    pts: (p, s) => `${p} ball · ${s} ta jumboq`, leadOf: (c) => `👑 ${c} sinf yetakçisi`, noWish: '',
     joinT: 'Arçaga qöşil', joinLead: 'Sinfingni va ismingni tanla, sinf rahbaringdan olgan PIN-kodni yoz. Jumboqlar sinfingga mos keladi.',
     pickL: 'Isming', pickPh: 'Röyxatdan tanla…', joinedMark: '(qöşilgan)', pinL: 'PIN-kod (sinf rahbaring bergan qoğozda)', pinPh: '4 ta raqam', backT: 'Sen avval röyxatdan ötgansan — natijalaring saqlangan. PIN-kod bilan kir. PIN-kodni unutgan bölsang, yangi kod uçun adminga murojaat qiling.', helpT: 'PIN-kod bilan muammo bölsa:', enter: 'Kiriş', pickCls: 'Avval sinfingni tanla',
     pledge: 'Javobni özim topaman: hech kimdan söramayman va internetdan qidirmayman.', otherDev: 'Boşqa telefondan kiriş uçun: sinfingni, ismingni tanla va PIN-kodingni yoz.',
@@ -55,7 +55,7 @@ const T = {
     hint: 'Увеличьте или нажмите на игрушку', legend: 'Цвет — класс · размер — решённые задания',
     hung: (n) => `<b>${n}</b> игрушек на ёлке`, lead: (c) => `Лидирует: <b class="t">${c}</b>`,
     cta: 'Задание дня', ctaJoin: 'Повесить игрушку', ctaSeen: 'Ответ отправлен — итог завтра',
-    pts: (p, s) => `${p} баллов · решено ${s}`, noWish: '',
+    pts: (p, s) => `${p} баллов · решено ${s}`, leadOf: (c) => `👑 лидер ${c}`, noWish: '',
     joinT: 'Присоединяйся', joinLead: 'Выбери класс и своё имя, введи PIN-код с листочка от классного руководителя. Задания будут для твоего класса.',
     pickL: 'Твоё имя', pickPh: 'Выбери из списка…', joinedMark: '(уже на ёлке)', pinL: 'PIN-код (на листочке от классного руководителя)', pinPh: '4 цифры', backT: 'Ты уже регистрировался(ась) — результаты сохранены. Войди с PIN-кодом. Если забыл(а) PIN-код, обратитесь к администратору за новым кодом.', helpT: 'Проблема с PIN-кодом?', enter: 'Войти', pickCls: 'Сначала выбери класс',
     pledge: 'Я найду ответ сам(а): ни у кого не спрошу и не буду искать в интернете.', otherDev: 'Чтобы войти с другого телефона: выбери класс, имя и введи PIN-код.',
@@ -114,7 +114,7 @@ function applyTheme() {
 let S = null;                         // /state javobi
 let P = null;                         // /puzzle javobi
 let slots = null, treeSvg = null;
-const dropSet = new Map(); let dropT = 0;
+const dropSet = new Map(); let dropT = 0; const riseSet = new Set();
 let view = 'arca', rTab = 'cls', fDay = 0, welcome = null, skew = 0, dropMine = false;
 const t = () => T[L];
 const $ = (s, r = document) => r.querySelector(s);
@@ -160,6 +160,11 @@ function markNew() {
     if (fresh.length) { clearTimeout(dropT); dropT = setTimeout(() => dropSet.clear(), 4000 + fresh.length * 900); }
   }
   if (maxT > seen) store.set('seenT', maxT);
+  // Yangi sinf yetakchilari tepaga sekin ko'tariladi (shu qurilmada avval ko'rilmagan bo'lsa)
+  const leads = S.orn.filter((o) => o.L).map((o) => o.n + '|' + o.c);
+  const old = store.get('leads');
+  if (Array.isArray(old)) { leads.forEach((k) => { if (!old.includes(k)) riseSet.add(k); }); if (riseSet.size) setTimeout(() => riseSet.clear(), 6000); }
+  store.set('leads', leads);
 }
 let LV = null;
 async function loadPuzzle() {
@@ -238,9 +243,8 @@ async function treeAssets() {
 function ornamentsSvg() {
   const myKey = S.me ? S.me.name + '|' + S.me.cls : null;
   const used = S.orn.map((o, i) => {
-    let x, y;
-    if (i < slots.length) [x, y] = slots[i];
-    else { const k = i - slots.length; const s = slots[(k * 37) % slots.length]; x = s[0] + (k % 2 ? 5 : -5); y = s[1] + 5; }
+    let [x, y] = ornPos(i);
+    if (o.L) [x, y] = TOP_ZONE[o.L - 1];
     return { o, i, x, y };
   });
   let defs = '';
@@ -251,24 +255,31 @@ function ornamentsSvg() {
   const parts = used.filter(({ o }) => o.w).map(({ o, i, x, y }) => ornG(o, i, x, y, myKey)).join('');
   return { defs, parts };
 }
+// Yulduz zonasi: tepadagi 10 joy (1-o'rin eng tepada). Oddiy sharlar bu hududga osilmaydi.
+const TOP_ZONE = [[150, 60], [141, 77], [159, 77], [132, 95], [150, 95], [168, 95], [124, 114], [141, 114], [159, 114], [176, 114]];
+let regSlots = null;
 function ornPos(i) {
-  if (i < slots.length) return slots[i];
-  const k = i - slots.length; const s = slots[(k * 37) % slots.length]; return [s[0] + (k % 2 ? 5 : -5), s[1] + 5];
+  if (!regSlots) regSlots = slots.filter((p) => p[1] >= 124);
+  const sl = regSlots;
+  if (i < sl.length) return sl[i];
+  const k = i - sl.length; const s = sl[(k * 37) % sl.length]; return [s[0] + (k % 2 ? 5 : -5), s[1] + 5];
 }
 function ornG(o, i, x, y, myKey) {
   {
     const g = Number(o.c.split('-')[0]);
-    const r = 3.3 + Math.min(o.s, 14) * 0.14;
+    const r = o.L ? 5.6 - (o.L > 3 ? 0.6 : 0) : 3.3 + Math.min(o.s, 14) * 0.14;
     const B = o.c.endsWith('-B');
     const mine = myKey === o.n + '|' + o.c;
     const cap = o.g > 0 ? '#ffd76a' : '#c9a24a';
     const dur = (2.4 + ((i * 37) % 17) / 10).toFixed(2), del = (-((i * 53) % 29) / 10).toFixed(1);
-    const dk = dropSet.get(o.n + '|' + o.c + '|' + o.t);
+    const rise = o.L && riseSet.has(o.n + '|' + o.c);
+    const dk = rise ? null : dropSet.get(o.n + '|' + o.c + '|' + o.t);
     const drop = (mine && dropMine) || dk != null ? ' drop' : '';
     const dd = mine && dropMine ? 0.2 : (dk || 0);
-    return `<g class="o${drop}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(o.n)}, ${esc(o.c)}" style="--d:${dur}s;--fy:${(-(y + 40)).toFixed(0)}px;--dd:${dd}s${drop ? '' : `;animation-delay:${del}s`}">
+    const crown = o.L ? `<path d="M${(x - 2.6).toFixed(1)} ${(y - r - 3).toFixed(1)} l.6 -2.6 1.1 1.4 .9 -2 .9 2 1.1 -1.4 .6 2.6 z" fill="#ffd76a" stroke="#a87a17" stroke-width=".25"/>` : '';
+    return `<g class="o${drop}${rise ? ' rise' : ''}${o.L ? ' lead' : ''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(o.n)}, ${esc(o.c)}" style="--d:${dur}s;--fy:${(-(y + 40)).toFixed(0)}px;--dd:${dd}s${drop || rise ? '' : `;animation-delay:${del}s`}">
       <line x1="${x}" y1="${(y - r - 4).toFixed(1)}" x2="${x}" y2="${(y - r).toFixed(1)}" stroke="#d9c38a" stroke-width=".5"/>
-      <rect x="${(x - 1.6).toFixed(1)}" y="${(y - r - 1.6).toFixed(1)}" width="3.2" height="2.2" rx=".6" fill="${cap}"/>
+      <rect x="${(x - 1.6).toFixed(1)}" y="${(y - r - 1.6).toFixed(1)}" width="3.2" height="2.2" rx=".6" fill="${cap}"/>${crown}
       <circle cx="${x}" cy="${y}" r="${r.toFixed(2)}" fill="url(#og${g})"/>
       ${B ? `<ellipse cx="${x}" cy="${y}" rx="${(r * 0.97).toFixed(2)}" ry="${(r * 0.24).toFixed(2)}" fill="#fff" opacity=".7"/>` : ''}
       <ellipse cx="${(x - r * 0.35).toFixed(1)}" cy="${(y - r * 0.4).toFixed(1)}" rx="${(r * 0.28).toFixed(1)}" ry="${(r * 0.18).toFixed(1)}" fill="#fff" opacity=".7"/>
@@ -351,6 +362,7 @@ function showOrn(i) {
   const pop = $('#pop');
   pop.innerHTML = `<button class="x" type="button" aria-label="Yopish">×</button>
     <div class="h">${esc(o.n)} · <span>${esc(o.c)}</span></div>
+    ${o.L ? `<div class="ld">${esc(t().leadOf(o.c))}</div>` : ''}
     ${o.w ? `<div class="w">«${esc(o.w)}»</div>` : ''}
     <div class="s">${esc(t().pts(o.p, o.s))}${o.g ? ' · ★ ' + o.g : ''}</div>`;
   pop.hidden = false;

@@ -230,3 +230,8 @@ html[data-theme=day] .cta.ghost { color: var(--fg); }
 .selring { fill: none; stroke: #ffe08a; stroke-width: .9; pointer-events: none; animation: ringP 1.6s ease-in-out infinite; }
 @keyframes ringP { 50% { opacity: .4 } }
 #orn .o:focus:not(:focus-visible) { outline: none; }
+
+.pop .ld { margin-top: 2px; font-size: 12px; font-weight: 800; color: #a8740e; }
+@keyframes riseUp { 0% { transform: translateY(150px) scale(.7); opacity: 0 } 15% { opacity: 1 } 80% { transform: translateY(-4px) scale(1.05) } 100% { transform: none } }
+#orn .o.rise { animation: riseUp 3.2s cubic-bezier(.3,.6,.3,1) .6s both, sway var(--d, 3s) ease-in-out 3.8s infinite alternate; }
+#orn .o.lead { filter: drop-shadow(0 0 2px rgba(255,215,106,.7)); }
