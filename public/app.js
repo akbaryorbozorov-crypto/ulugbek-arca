@@ -26,7 +26,7 @@ const T = {
     rule: 'Bitta uriniş. Tögri javob ertaga soat 08:00 da oçiladi.', closesIn: 'Jumboq yopilişiga:',
     openT: (m) => `Jumboqni oçganingdan keyin javob uçun ${m} daqiqa vaqting böladi. Tayyor bölganingda oç.`, openBtn: 'Jumboqni oçiş', openUntil: (h) => `Bugungi jumboq soat ${h} gaça oçiq.`,
     left: 'Qolgan vaqt:', expired: 'Vaqt tugadi. Ertangi jumboqni boy berma!', dayClosed: (h) => `Bugungi jumboq soat ${h} da yopildi. Ertangi jumboq soat 08:00 da oçiladi.`, lateT: 'Vaqt tugaganidan keyin yuborildi', honest: 'Javobni özing top — halollik ham ball!',
-    sent: 'Javobing qabul qilindi', sentNote: 'Natija ertaga soat 08:00 da ma\'lum böladi.', yourAns: 'Javobing:',
+    sent: 'Javobing qabul qilindi', sentNote: 'Savol yaşirildi. Natija va tögri javob ertaga soat 08:00 da ma\'lum böladi.', yourAns: 'Javobing:',
     prevT: 'Keçagi jumboq', correct: 'Tögri javob:', right: 'Sen topding! +10 ball', gold: 'Oltin şar! Birinçilardan bölib topding: +15 ball',
     wrong: 'Bu safar topilmadi', noAns: 'Javob bermagansan', solvedIn: (c, n) => `${c} sinfidan ${n} kişi topdi`,
     beforeT: 'Birinçi jumboq 12-dekabr soat 08:00 da oçiladi', startsIn: 'Boşlanişiga:', endedT: 'Barça jumboqlar tugadi. Natijalarni Reyting böliminda kör!',
@@ -68,7 +68,7 @@ const T = {
     rule: 'Одна попытка. Правильный ответ откроется завтра в 08:00.', closesIn: 'До закрытия:',
     openT: (m) => `После открытия задания у тебя будет ${m} мин. на ответ. Открывай, когда будешь готов(а).`, openBtn: 'Открыть задание', openUntil: (h) => `Сегодняшнее задание открыто до ${h}.`,
     left: 'Осталось:', expired: 'Время вышло. Не пропусти завтрашнее задание!', dayClosed: (h) => `Сегодняшнее задание закрылось в ${h}. Следующее откроется завтра в 08:00.`, lateT: 'Отправлено после окончания времени', honest: 'Найди ответ сам(а) — честность тоже в счёт!',
-    sent: 'Ответ принят', sentNote: 'Результат станет известен завтра в 08:00.', yourAns: 'Твой ответ:',
+    sent: 'Ответ принят', sentNote: 'Вопрос скрыт. Результат и правильный ответ — завтра в 08:00.', yourAns: 'Твой ответ:',
     prevT: 'Вчерашнее задание', correct: 'Правильный ответ:', right: 'Верно! +10 баллов', gold: 'Золотой шар! Ты среди первых: +15 баллов',
     wrong: 'В этот раз не получилось', noAns: 'Ты не отвечал(а)', solvedIn: (c, n) => `В ${c} верно ответили: ${n}`,
     beforeT: 'Первое задание откроется 12 декабря в 08:00', startsIn: 'До начала:', endedT: 'Все задания завершены. Смотри итоги в разделе «Рейтинг»!',
@@ -476,7 +476,7 @@ function vJumboq() {
     const card = (q) => `<div class="qcard">${ASTRO}<span class="tag">${esc(tt.cat)}</span>${q ? `<p class="qtext">${esc(q)}</p>` : ''}<p class="qhint">${esc(tt.hint)}</p></div>`;
     if (P.paused) h += card(null) + `<div class="box"><p>${esc(x.paused)}</p></div>`;
     else if (tt.answered) {
-      h += card(tt.q) + `<div class="form"><div class="ok"><b>${esc(tt.late ? x.lateT : x.sent)}</b><br>${esc(x.yourAns)} <b>${esc(tt.my)}</b><br><span class="small" style="opacity:.85">${esc(x.sentNote)}</span></div></div>`;
+      h += card(null) + `<div class="form"><div class="ok"><b>${esc(tt.late ? x.lateT : x.sent)}</b><br>${esc(x.yourAns)} <b>${esc(tt.my)}</b><br><span class="small" style="opacity:.85">${esc(x.sentNote)}</span></div></div>`;
     } else if (tt.expired) {
       h += card(null) + `<div class="box"><p class="res-no">${esc(x.expired)}</p></div>`;
     } else if (!tt.windowOpen && !tt.opened) {
