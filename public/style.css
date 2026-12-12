@@ -161,8 +161,9 @@ select.in { appearance: auto; }
 #orn .o { transform-box: fill-box; transform-origin: 50% 0; animation: sway var(--d, 3s) ease-in-out infinite alternate; cursor: pointer; }
 @keyframes bounce { 0% { transform: scale(1) } 30% { transform: scale(1.5) translateY(-3px) } 55% { transform: scale(.9) } 80% { transform: scale(1.12) } 100% { transform: scale(1) } }
 #orn .o.bounce { animation: bounce .7s ease-out, sway var(--d, 3s) ease-in-out .7s infinite alternate; }
-@keyframes dropIn { 0% { transform: translateY(-260px) scale(1.6); opacity: 0 } 60% { transform: translateY(6px) scale(1); opacity: 1 } 80% { transform: translateY(-3px) } 100% { transform: translateY(0) } }
-#orn .o.drop { animation: dropIn 1.3s cubic-bezier(.3,.7,.4,1) both, sway var(--d, 3s) ease-in-out 1.3s infinite alternate; }
+@keyframes dropIn { 0% { transform: translateY(var(--fy, -260px)) rotate(-8deg); opacity: 0 } 8% { opacity: 1 } 40% { transform: translateY(calc(var(--fy, -260px) * .45)) rotate(7deg) } 72% { transform: translateY(5px) rotate(-4deg) } 86% { transform: translateY(-2px) rotate(2deg) } 100% { transform: translateY(0) rotate(0) } }
+#orn .o.drop { animation: dropIn 3.4s cubic-bezier(.35,.15,.45,1) var(--dd, 0s) both, sway var(--d, 3s) ease-in-out calc(var(--dd, 0s) + 3.4s) infinite alternate; }
+.ov.far .nm { font-size: 4.2px; }
 .sky .tw { animation: tw 3.4s ease-in-out infinite; }
 .sky .star { transform-box: fill-box; transform-origin: center; animation: tw 4s ease-in-out infinite; }
 @keyframes flash { 0% { transform: scale(.2); opacity: 0 } 40% { transform: scale(2.4); opacity: 1 } 100% { transform: scale(1); opacity: 1 } }

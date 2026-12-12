@@ -114,6 +114,7 @@ function applyTheme() {
 let S = null;                         // /state javobi
 let P = null;                         // /puzzle javobi
 let slots = null, treeSvg = null;
+const dropSet = new Map(); let dropT = 0;
 let view = 'arca', rTab = 'cls', fDay = 0, welcome = null, skew = 0, dropMine = false;
 const t = () => T[L];
 const $ = (s, r = document) => r.querySelector(s);
@@ -145,7 +146,20 @@ async function loadState() {
   S = await api('state', null, me ? { id: me.id, tok: me.tok } : {});
   skew = S.now - Date.now();
   if (me && !S.me) { store.del('me'); me = null; }
+  markNew();
   applyLook();
+}
+// Yangi qo'shilgan o'yinchoqlar (shu qurilmada hali ko'rilmagan) tepadan sekin tushadi
+function markNew() {
+  const seen = Number(store.get('seenT')) || 0;
+  const withW = S.orn.filter((o) => o.w);
+  const maxT = Math.max(0, ...withW.map((o) => o.t || 0));
+  if (seen) {
+    const fresh = withW.filter((o) => o.t > seen).sort((a, b) => a.t - b.t).slice(-12);
+    fresh.forEach((o, k) => dropSet.set(o.n + '|' + o.c + '|' + o.t, +(0.4 + k * 0.9).toFixed(1)));
+    if (fresh.length) { clearTimeout(dropT); dropT = setTimeout(() => dropSet.clear(), 4000 + fresh.length * 900); }
+  }
+  if (maxT > seen) store.set('seenT', maxT);
 }
 let LV = null;
 async function loadPuzzle() {
@@ -234,15 +248,25 @@ function ornamentsSvg() {
     const c = GRADE_COL[g];
     defs += `<radialGradient id="og${g}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="${c[0]}"/><stop offset=".38" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>`;
   }
-  const parts = used.map(({ o, i, x, y }) => {
+  const parts = used.filter(({ o }) => o.w).map(({ o, i, x, y }) => ornG(o, i, x, y, myKey)).join('');
+  return { defs, parts };
+}
+function ornPos(i) {
+  if (i < slots.length) return slots[i];
+  const k = i - slots.length; const s = slots[(k * 37) % slots.length]; return [s[0] + (k % 2 ? 5 : -5), s[1] + 5];
+}
+function ornG(o, i, x, y, myKey) {
+  {
     const g = Number(o.c.split('-')[0]);
     const r = 3.3 + Math.min(o.s, 14) * 0.14;
     const B = o.c.endsWith('-B');
     const mine = myKey === o.n + '|' + o.c;
     const cap = o.g > 0 ? '#ffd76a' : '#c9a24a';
     const dur = (2.4 + ((i * 37) % 17) / 10).toFixed(2), del = (-((i * 53) % 29) / 10).toFixed(1);
-    const drop = mine && dropMine ? ' drop' : '';
-    return `<g class="o${drop}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(o.n)}, ${esc(o.c)}" style="--d:${dur}s;animation-delay:${drop ? 0 : del}s">
+    const dk = dropSet.get(o.n + '|' + o.c + '|' + o.t);
+    const drop = (mine && dropMine) || dk != null ? ' drop' : '';
+    const dd = mine && dropMine ? 0.2 : (dk || 0);
+    return `<g class="o${drop}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(o.n)}, ${esc(o.c)}" style="--d:${dur}s;--fy:${(-(y + 40)).toFixed(0)}px;--dd:${dd}s${drop ? '' : `;animation-delay:${del}s`}">
       <line x1="${x}" y1="${(y - r - 4).toFixed(1)}" x2="${x}" y2="${(y - r).toFixed(1)}" stroke="#d9c38a" stroke-width=".5"/>
       <rect x="${(x - 1.6).toFixed(1)}" y="${(y - r - 1.6).toFixed(1)}" width="3.2" height="2.2" rx=".6" fill="${cap}"/>
       <circle cx="${x}" cy="${y}" r="${r.toFixed(2)}" fill="url(#og${g})"/>
@@ -250,10 +274,9 @@ function ornamentsSvg() {
       <ellipse cx="${(x - r * 0.35).toFixed(1)}" cy="${(y - r * 0.4).toFixed(1)}" rx="${(r * 0.28).toFixed(1)}" ry="${(r * 0.18).toFixed(1)}" fill="#fff" opacity=".7"/>
       ${o.k >= 5 ? `<circle cx="${x}" cy="${y}" r="${(r + 1.6).toFixed(1)}" fill="none" stroke="#ffe08a" stroke-width=".6" opacity=".8"/>` : ''}
       ${mine ? `<circle class="pulse" cx="${x}" cy="${y}" r="${(r + 3).toFixed(1)}" fill="none" stroke="#fff" stroke-width="1"/>` : ''}
-      <text x="${x}" y="${(y + r + 3.2).toFixed(1)}" text-anchor="middle" font-size="2.6" font-family="Nunito, sans-serif" font-weight="700" fill="#f4ecd8" class="nm">${esc(o.n.split(' ')[0])}</text>
+      <text x="${x}" y="${(y + r + 3.4).toFixed(1)}" text-anchor="middle" font-size="2.9" font-family="Nunito, sans-serif" font-weight="800" fill="#fff6dc" stroke="#0a1633" stroke-width=".7" paint-order="stroke" class="nm">${esc(o.n.split(' ')[0])}</text>
     </g>`;
-  }).join('');
-  return { defs, parts };
+  }
 }
 function mountTree(box, holder) {
   holder.innerHTML = treeSvg;
@@ -280,7 +303,7 @@ function mountTree(box, holder) {
   let vb = { x: 0, y: 0, w: 300, h: 360 };
   const set = () => {
     both.forEach((el) => el.setAttribute('viewBox', `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`));
-    svg.querySelectorAll('.nm').forEach((n) => { n.style.display = vb.w < 170 ? '' : 'none'; });
+    svg.classList.toggle('far', vb.w > 200);
   };
   const clamp = () => {
     vb.w = Math.max(60, Math.min(300, vb.w)); vb.h = vb.w * 1.2;
@@ -682,6 +705,14 @@ setInterval(() => {
     else if (target) el.textContent = countdown(target);
   });
 }, 1000);
+// Arça ochiq turganda har 40 soniyada yangi o'yinchoqlarni tekshiradi (kattalashtirish va oyna joyida qoladi)
+setInterval(async () => {
+  if (document.hidden || view !== 'arca' || !S) return;
+  const n0 = S.orn.length;
+  try { await loadState(); } catch { return; }
+  const g = document.querySelector('#orn');
+  if (g && (dropSet.size || S.orn.length !== n0)) g.innerHTML = ornamentsSvg().parts;
+}, 40000);
 async function refresh() { try { await loadState(); await loadPuzzle(); render(); } catch { /* keyin */ } }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 
