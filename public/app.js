@@ -34,6 +34,7 @@ const T = {
     streak: (n) => `${n} kunlik seriya`, day: (d) => `${d}-kun`, dateOf: (d) => `${11 + d}-dekabr`, kun: 'kun',
     rT: 'Reyting', tCls: 'Sinflar', tPup: 'Öquvçilar', clsNote: (u) => `Bir öquvçiga örtaça ball · ${u} kun natijasi`,
     noneYet: 'Natijalar birinçi kun yopilgandan keyin (13-dekabr, 08:00) paydo böladi.', topT: 'Eng yaxşi öquvçilar', fastT: (d) => `${d} – birinçi tögri javob bergan 10 nafar`, fastNone: 'Bu kuni tögri javob bölmadi.', fastSoon: 'Har kuni soat 08:00 da kecha birinçi tögri javob bergan 10 nafar şu yerda çiqadi.', allT: 'Umumiy reyting', ball: 'ball', myPlace: (p, t) => `Sening öring: ${p} / ${t}`,
+    certT: 'Sertifikating tayyor!', certP: 'Isming yozilgan sertifikatni oç, rasm qilib saqla yoki ulaş.', certB: 'Sertifikatni oçiş',
     menT: 'Mening sahifam', sPts: 'Ball', sSolved: 'Topilgan jumboq', sGold: 'Oltin şar', sStreak: 'Eng uzun seriya',
     codeT: 'Kiriş kodi', codeNote: 'Boşqa telefondan kiriş uçun shu kodni yoz. Uni hech kimga berma.', histT: 'Kunlar',
     myWish: 'Tilaging', wishHidden: 'Admin tomonidan yaşirilgan', logout: 'Bu telefondan çiqiş', logoutQ: 'PIN-kodingni bilasanmi? Çiqqandan keyin faqat PIN-kod bilan kira olasan.', yes: 'Ha, çiqiş', no: 'Yöq',
@@ -76,6 +77,7 @@ const T = {
     streak: (n) => `${n} дн. подряд`, day: (d) => `День ${d}`, dateOf: (d) => `${11 + d} декабря`, kun: 'дн.',
     rT: 'Рейтинг', tCls: 'Классы', tPup: 'Ученики', clsNote: (u) => `Средний балл на ученика · итоги ${u} дн.`,
     noneYet: 'Результаты появятся после закрытия первого дня (13 декабря, 08:00).', topT: 'Лучшие ученики', fastT: (d) => `${d} – первые 10 правильных ответов`, fastNone: 'В этот день правильных ответов не было.', fastSoon: 'Каждый день в 08:00 здесь появятся 10 учеников, первыми ответивших правильно накануне.', allT: 'Общий рейтинг', ball: 'балл.', myPlace: (p, t) => `Твоё место: ${p} / ${t}`,
+    certT: 'Твой сертификат готов!', certP: 'Открой именной сертификат, сохрани его картинкой или поделись.', certB: 'Открыть сертификат',
     menT: 'Моя страница', sPts: 'Баллы', sSolved: 'Решено заданий', sGold: 'Золотые шары', sStreak: 'Лучшая серия',
     codeT: 'Код входа', codeNote: 'Введи этот код, чтобы войти с другого телефона. Никому его не давай.', histT: 'Дни',
     myWish: 'Твоё пожелание', wishHidden: 'Скрыто администратором', logout: 'Выйти на этом телефоне', logoutQ: 'Ты помнишь PIN-код? После выхода войти можно только с PIN-кодом.', yes: 'Да, выйти', no: 'Нет',
@@ -644,6 +646,7 @@ function vMen() {
   h += `<div class="band"><h2>${esc(x.menT)}</h2><p class="meta" style="margin-top:8px">${esc(m.name)} · <b>${esc(m.cls)}</b></p></div>
     <div class="grid4"><div class="stat"><b>${m.pts}</b><span>${esc(x.sPts)}</span></div><div class="stat"><b>${m.solved}</b><span>${esc(x.sSolved)}</span></div>
     <div class="stat"><b>${m.gold}</b><span>${esc(x.sGold)}</span></div><div class="stat"><b>${m.best}</b><span>${esc(x.sStreak)}</span></div></div>`;
+  if (S.cert) h += `<section class="final"><h3>★ ${esc(x.certT)}</h3><p style="margin:6px 0 0">${esc(x.certP)}</p><a class="cta" href="/sertifikatim.html" style="margin-top:12px">${esc(x.certB)}</a></section>`;
   const hist = (P && P.history) || [];
   h += `<p class="band l" style="margin:16px 0 0">${esc(x.histT)}</p><div class="days">` + Array.from({ length: 14 }, (_, i) => {
     const r = hist[i]; const cls = !r || r.ok == null ? '' : r.ok ? (r.gold ? 'g' : 'y') : 'x';

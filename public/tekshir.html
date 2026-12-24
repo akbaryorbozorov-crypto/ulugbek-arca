@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sertifikatni tekşiriş — Mirzo Uluğbek arçasi</title>
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+body { margin: 0; min-height: 100vh; background: #0a1633; color: #1a2340; font: 17px/1.5 Nunito, system-ui, sans-serif; padding: 24px 16px; box-sizing: border-box; }
+main { max-width: 460px; margin: 8vh auto 0; background: #fffdf7; border-radius: 18px; padding: 26px 22px; text-align: center; }
+h1 { margin: 0 0 12px; font: 700 25px Philosopher, serif; }
+.ok { color: #1b6e44; } .no { color: #a3271c; }
+.n { font: 700 25px/1.25 Philosopher, serif; margin: 0 0 4px; }
+p { margin: 4px 0; } .s { color: #5b6480; font-size: 14px; margin-top: 14px; }
+</style>
+</head>
+<body><main id="m">…</main>
+<script>
+(async () => {
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const m = document.getElementById('m');
+try {
+  const r = await fetch('/api?' + new URLSearchParams({ a: 'certCheck', k: new URLSearchParams(location.search).get('k') || '' }));
+  const d = await r.json();
+  if (r.status === 404) { m.innerHTML = '<h1 class="no">✕ Bunday sertifikat topilmadi</h1><p>Сертификат не найден</p>'; return; }
+  if (!r.ok) throw 0;
+  const ru = d.cls.endsWith('-B');
+  const what = { win: ru ? `${d.place}-е место в финале` : `Finalda ${d.place}-örin`, fin: ru ? 'Финалист конкурса' : 'Tanlov finalçisi', part: ru ? 'Участник конкурса' : 'Tanlov iştirokçisi' }[d.kind];
+  m.innerHTML = `<h1 class="ok">✓ ${ru ? 'Сертификат подлинный' : 'Sertifikat haqiqiy'}</h1><p class="n">${esc(d.name)}</p><p><b>${esc(d.cls)}</b> · ${esc(what)}</p><p>${ru ? 'Баллы' : 'Ball'}: <b>${Number(d.pts)}</b></p><p class="s">${esc(ru ? d.title.ru : d.title.uz)}<br>${esc(ru ? d.sub.ru : d.sub.uz)}</p>`;
+} catch { m.innerHTML = '<h1>Yuklab bölmadi. Sahifani yangilang.</h1>'; }
+})();
+</script>
+</body>
+</html>

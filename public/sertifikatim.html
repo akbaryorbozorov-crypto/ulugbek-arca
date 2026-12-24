@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sertifikat — Mirzo Uluğbek arçasi</title>
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<script src="/qr.js"></script>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: #0a1633; color: #f4ecd8; font: 16px/1.5 Nunito, system-ui, sans-serif; text-align: center; padding: 16px; }
+main { max-width: 1000px; margin: 0 auto; }
+h1 { margin: 4px 0 14px; font: 700 26px Philosopher, serif; color: #f0c35a; }
+#img { display: block; width: 100%; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+.btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 16px 0 8px; }
+.btns > * { min-height: 48px; padding: 11px 22px; border: 0; border-radius: 12px; background: #f0c35a; color: #1a2340; font: 800 16px Nunito, sans-serif; text-decoration: none; cursor: pointer; }
+.btns .g { background: none; color: #f4ecd8; border: 1.5px solid #f4ecd8; }
+.s { color: #a9b8d6; font-size: 14px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main><h1 id="h">…</h1><img id="img" alt="" hidden>
+<div class="btns" id="b" hidden><a id="dl"></a><button type="button" id="sh" hidden></button><a class="g" id="bk" href="/#men"></a></div><p class="s" id="p"></p></main>
+<script>
+(async () => {
+const $ = (id) => document.getElementById(id);
+let me = null;
+try { me = JSON.parse(localStorage.getItem('arca:me')); } catch { me = null; }
+const ru = !!me && me.cls.endsWith('-B');
+document.documentElement.lang = ru ? 'ru' : 'uz';
+const X = ru
+  ? { h: 'Твой сертификат', dl: 'Скачать', sh: 'Поделиться', bk: 'Назад', p: 'Если скачивание не началось, нажми на картинку и удерживай, затем выбери «Сохранить».', off: 'Сертификаты откроются после финала.', in: 'Сначала войди на «Моей странице».', err: 'Не удалось загрузить. Обнови страницу.' }
+  : { h: 'Sening sertifikating', dl: 'Yuklab oliş', sh: 'Ulaşiş', bk: 'Orqaga', p: 'Yuklanmasa, rasmni bosib turib «Saqlaş»ni tanla.', off: 'Sertifikatlar finaldan keyin oçiladi.', in: 'Avval «Mening sahifam»ga kir.', err: 'Yuklab bölmadi. Sahifani yangila.' };
+const msg = (t) => { $('h').textContent = t; $('bk').textContent = X.bk; $('dl').hidden = true; $('b').hidden = false; };
+if (!me) return msg(X.in);
+let D;
+try {
+  const r = await fetch('/api?' + new URLSearchParams({ a: 'cert', id: me.id, tok: me.tok }));
+  D = await r.json();
+  if (!r.ok) return msg(D.error === 'certoff' ? X.off : D.error === 'auth' ? X.in : X.err);
+} catch { return msg(X.err); }
+
+const load = (src) => new Promise((res) => { if (!src) return res(null); const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+const [logo, sign] = await Promise.all([load(D.logo), load(D.sign)]);
+const sample = D.name + ' SERTIFIKATğşçö СЕРТИФИКАТ';
+await Promise.all(['700 40px Philosopher', '700 40px Nunito', '600 40px Nunito'].map((f) => document.fonts.load(f, sample))).catch(() => {});
+
+// A4 yotiq, 10 birlik = 1 mm
+const W = 2970, H = 2100, cv = document.createElement('canvas');
+cv.width = W; cv.height = H;
+const c = cv.getContext('2d');
+c.fillStyle = '#fffdf7'; c.fillRect(0, 0, W, H);
+// Girih hoshiya
+const tile = (x, y, s) => {
+  c.fillStyle = '#1f4ea8'; c.fillRect(x, y, s, s);
+  c.lineWidth = s * 0.06; c.strokeStyle = '#f0c35a'; c.strokeRect(x + s * 0.25, y + s * 0.25, s * 0.5, s * 0.5);
+  c.strokeStyle = '#2bb3c0'; c.beginPath(); c.moveTo(x + s / 2, y + s * 0.1); c.lineTo(x + s * 0.9, y + s / 2); c.lineTo(x + s / 2, y + s * 0.9); c.lineTo(x + s * 0.1, y + s / 2); c.closePath(); c.stroke();
+};
+const M = 75, nx = 47, ts = (W - 2 * M) / nx, ny = Math.round((H - 2 * M) / ts), y0 = (H - ny * ts) / 2;
+for (let i = 0; i < nx; i++) { tile(M + i * ts, y0, ts); tile(M + i * ts, y0 + (ny - 1) * ts, ts); }
+for (let j = 1; j < ny - 1; j++) { tile(M, y0 + j * ts, ts); tile(M + (nx - 1) * ts, y0 + j * ts, ts); }
+c.strokeStyle = '#c8952c'; c.lineWidth = 5; c.strokeRect(M + ts + 22, y0 + ts + 22, W - 2 * (M + ts + 22), H - 2 * (y0 + ts + 22));
+
+const text = (s, x, y, font, color, align = 'center') => { c.font = font; c.fillStyle = color; c.textAlign = align; c.fillText(s, x, y); };
+const fit = (s, size, max, face) => { do { c.font = `700 ${size}px ${face}`; size -= 4; } while (c.measureText(s).width > max && size > 40); return size + 4; };
+const cx = W / 2;
+if (logo) { const k = Math.min(900 / logo.width, 170 / logo.height); c.drawImage(logo, cx - logo.width * k / 2, 235, logo.width * k, logo.height * k); }
+text(ru ? D.sub.ru : D.sub.uz, cx, 475, '700 42px Nunito', '#5b6480');
+text(ru ? 'СЕРТИФИКАТ' : 'SERTIFIKAT', cx, 665, '700 170px Philosopher', '#b07d1e');
+text(ru ? `Новогодний конкурс знаний «${D.title.ru}»` : `«${D.title.uz}» Yangi yil bilimlar tanlovi`, cx, 755, '700 56px Philosopher', '#1f4ea8');
+const ns = fit(D.name, 124, 2350, 'Philosopher');
+text(D.name, cx, 965, `700 ${ns}px Philosopher`, '#0a1633');
+const nw = c.measureText(D.name).width / 2 + 90;
+c.fillStyle = '#c8952c'; c.fillRect(cx - nw, 1005, nw * 2, 4);
+text(ru ? `ученик(ца) ${D.cls} класса` : `${D.cls} sinf öquvçisi`, cx, 1080, '700 50px Nunito', '#3a4466');
+
+const big = { win: ru ? `${D.place}-е место в финале` : `Finalda ${D.place}-örin`, fin: ru ? 'Финалист конкурса' : 'Tanlov finalçisi', part: ru ? 'За активное участие' : 'Faol iştiroki uçun' }[D.kind];
+text(big, cx, 1210, '700 84px Philosopher', '#b07d1e');
+const line = D.solved
+  ? (ru ? `Решено заданий: ${D.solved}, набрано баллов: ${D.pts}` : `${D.solved} ta jumboqni yeçib, ${D.pts} ball töpladi`)
+  : (ru ? 'Участвовал(а) в новогоднем конкурсе знаний' : 'Yangi yil bilimlar tanlovida qatnaşdi');
+text(line, cx, 1295, '600 54px Nunito', '#1a2340');
+
+// Imzo
+const role = (D.role || '').trim();
+const roleRu = { 'direktor örinbosari': 'Заместитель директора', direktor: 'Директор' }[role.toLowerCase()] || role;
+if (sign) { const k = Math.min(620 / sign.width, 230 / sign.height); c.globalCompositeOperation = 'multiply'; c.drawImage(sign, 300 + (700 - sign.width * k) / 2, 1660 - sign.height * k, sign.width * k, sign.height * k); c.globalCompositeOperation = 'source-over'; }
+c.fillStyle = '#1a2340'; c.fillRect(300, 1670, 700, 3);
+text(ru ? roleRu : role, 300, 1730, '600 42px Nunito', '#5b6480', 'left');
+text(D.director, 300, 1788, `700 ${fit(D.director, 46, 760, 'Nunito')}px Nunito`, '#1a2340', 'left');
+text(ru ? D.date.replace(/^(\d+)-dekabr (\d+)-yil$/, '$1 декабря $2 г.') : D.date, cx, 1788, '700 46px Nunito', '#3a4466');
+
+// Tekshirish QR-kodi
+const qr = qrcode(0, 'M'); qr.addData(`${location.origin}/tekshir.html?k=${D.code}`); qr.make();
+const n = qr.getModuleCount(), m = Math.floor(330 / n), q0x = W - 300 - m * n, q0y = 1400;
+c.fillStyle = '#0a1633';
+for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) c.fillRect(q0x + k * m, q0y + r * m, m, m);
+const qx = q0x + m * n / 2;
+text(ru ? 'Проверка подлинности' : 'Haqiqiyligini tekşiriş', qx, 1778, '600 32px Nunito', '#5b6480');
+text(D.code, qx, 1818, '700 32px Nunito', '#5b6480');
+
+const blob = await new Promise((r) => cv.toBlob(r, 'image/png'));
+const url = URL.createObjectURL(blob), fname = 'sertifikat.png';
+$('h').textContent = X.h; $('p').textContent = X.p;
+$('img').src = url; $('img').alt = `${ru ? 'Сертификат' : 'Sertifikat'}: ${D.name}`; $('img').hidden = false;
+$('dl').href = url; $('dl').download = fname; $('dl').textContent = X.dl;
+$('bk').textContent = X.bk; $('b').hidden = false;
+const file = new File([blob], fname, { type: 'image/png' });
+if (navigator.canShare && navigator.canShare({ files: [file] })) {
+  $('sh').textContent = X.sh; $('sh').hidden = false;
+  $('sh').onclick = () => navigator.share({ files: [file] }).catch(() => {});
+}
+})();
+</script>
+</body>
+</html>
