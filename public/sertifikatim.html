@@ -77,7 +77,7 @@ const nw = c.measureText(D.name).width / 2 + 90;
 c.fillStyle = '#c8952c'; c.fillRect(cx - nw, 1005, nw * 2, 4);
 text(ru ? `ученик(ца) ${D.cls} класса` : `${D.cls} sinf öquvçisi`, cx, 1080, '700 50px Nunito', '#3a4466');
 
-const big = { win: ru ? `${D.place}-е место в финале` : `Finalda ${D.place}-örin`, fin: ru ? 'Финалист конкурса' : 'Tanlov finalçisi', part: ru ? 'За активное участие' : 'Faol iştiroki uçun' }[D.kind];
+const big = { win: ru ? `${D.place}-е место в финале` : `Finalda ${D.place}-örin`, fin: ru ? 'Финалист конкурса' : 'Tanlov finalçisi', part: ru ? 'Участник конкурса' : 'Tanlov iştirokçisi' }[D.kind];
 text(big, cx, 1210, '700 84px Philosopher', '#b07d1e');
 const line = D.solved
   ? (ru ? `Решено заданий: ${D.solved}, набрано баллов: ${D.pts}` : `${D.solved} ta jumboqni yeçib, ${D.pts} ball töpladi`)
