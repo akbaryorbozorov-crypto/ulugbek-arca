@@ -346,6 +346,25 @@ function tLook() {
   if ($('#lsr')) $('#lsr').onclick = () => act('setLogo', { slot: 'site', logo: null }, 'Asl logo');
   if ($('#lcr')) $('#lcr').onclick = () => act('setLogo', { slot: 'cert', logo: null }, 'Asl logo');
 }
+// Imzo rasmi: atrofidagi boş oq (yoki şaffof) joy qirqiladi
+async function trimSign(file) {
+  const im = await createImageBitmap(file);
+  const k = Math.min(1, 1600 / Math.max(im.width, im.height));
+  const cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+  const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height);
+  const d = g.getImageData(0, 0, cv.width, cv.height).data;
+  let x0 = cv.width, y0 = cv.height, x1 = -1, y1 = -1;
+  for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) {
+    const i = (y * cv.width + x) * 4;
+    if (d[i] + d[i + 1] + d[i + 2] < 480) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  }
+  if (x1 < 0) { x0 = 0; y0 = 0; x1 = cv.width - 1; y1 = cv.height - 1; }
+  const p = 6, w = x1 - x0 + 1 + 2 * p, h = y1 - y0 + 1 + 2 * p, s = Math.min(1, 640 / w);
+  const o = document.createElement('canvas'); o.width = Math.round(w * s); o.height = Math.round(h * s);
+  const q = o.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, o.width, o.height);
+  q.drawImage(cv, x0 - p, y0 - p, w, h, 0, 0, o.width, o.height);
+  return o.toDataURL('image/png');
+}
 function shrink(file, maxW) {
   return new Promise((res, rej) => {
     const img = new Image(); img.onload = () => {
@@ -369,7 +388,7 @@ function tCert() {
     <div><label for="ssg">Imzo rasmi ${ct.sign ? '(yuklangan ✓)' : '(yuklanmagan)'}</label><input type="file" id="ssg" accept="image/png,image/jpeg,image/webp">${ct.sign ? '<button class="b sm ghost" id="ssr">Imzoni olib taşlaş</button>' : ''}</div></div>
     <div class="row" style="margin-top:12px"><button class="b" id="ssv">Saqlaş</button><button class="b ${ct.on ? 'red' : 'gold'}" id="son">${ct.on ? 'Sertifikatlarni yopiş' : 'Sertifikatlarni öquvçilarga oçiş'}</button><b>${ct.on ? 'Hozir oçiq' : 'Hozir yopiq'}</b></div></div>
   <div class="card"><h2>Çop etiş uçun sertifikatlar</h2><p class="muted">Kimlarga sertifikat berilişini belgilang. A sinflarga özbekça, B sinflarga rusça sertifikat çiqadi. «Tayyorlaş» bosilganda yangi oynada A4 sahifalar oçiladi — u yerdan çop eting yoki PDF qilib saqlang.</p>
-    <div class="two"><div><label for="cd">Sana</label><input type="text" id="cd" value="25-dekabr 2026-yil"></div><div><label for="crole">Imzo çekuvçining lavozimi</label><input type="text" id="crole" value="Direktor örinbosari"></div><div><label for="cdir">Imzo çekuvçi (F.I.Sh.)</label><input type="text" id="cdir" placeholder="F.I.Sh."></div></div>
+    <div class="two"><div><label for="cd">Sana</label><input type="text" id="cd" value="25-dekabr 2026-yil"></div><div><label for="crole">Imzo çekuvçining lavozimi</label><input type="text" id="crole" value="Direktor örinbosari"></div><div><label for="cdir">Imzo çekuvçi (F.I.Sh.)</label><input type="text" id="cdir" placeholder="F.I.Sh." value="${esc(ct.director)}"></div></div>
     <h3>Sinflar</h3><div class="scroll"><table><thead><tr><th></th><th>Örin</th><th>Sinf</th><th>Rahbar</th><th>Örtaça ball</th></tr></thead><tbody>
     ${byCls.map((c, i) => `<tr><td><input type="checkbox" data-c="${c.c}" ${i === 0 ? 'checked' : ''}></td><td class="n">${i + 1}</td><td><b>${c.c}</b></td><td>${esc(c.t)}</td><td class="n">${c.avg}</td></tr>`).join('')}</tbody></table></div>
     <h3>Öquvçilar</h3><div class="scroll" style="max-height:420px;overflow:auto"><table><thead><tr><th></th><th>Örin</th><th>Ism</th><th>Sinf</th><th>Ball</th><th>Topgan</th></tr></thead><tbody>
@@ -381,7 +400,7 @@ function tCert() {
     if (!ct.on && !cf().director.trim()) return toast('Avval imzo çekuvçining ismini yozing');
     act('setCfg', { cfg: { cert: { ...cf(), on: !ct.on } } }, ct.on ? 'Yopildi' : 'Oçildi');
   };
-  $('#ssg').onchange = async () => { const f = $('#ssg').files[0]; if (f) act('setSign', { img: await shrink(f, 640) }, 'Imzo yuklandi'); };
+  $('#ssg').onchange = async () => { const f = $('#ssg').files[0]; if (f) act('setSign', { img: await trimSign(f) }, 'Imzo yuklandi'); };
   if ($('#ssr')) $('#ssr').onclick = () => act('setSign', { img: null }, 'Imzo olib taşlandi');
   $('#mk').onclick = () => {
     const items = [];
