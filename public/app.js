@@ -39,6 +39,7 @@ const T = {
     codeT: 'Kiriş kodi', codeNote: 'Boşqa telefondan kiriş uçun shu kodni yoz. Uni hech kimga berma.', histT: 'Kunlar',
     myWish: 'Tilaging', wishHidden: 'Admin tomonidan yaşirilgan', logout: 'Bu telefondan çiqiş', logoutQ: 'PIN-kodingni bilasanmi? Çiqqandan keyin faqat PIN-kod bilan kira olasan.', yes: 'Ha, çiqiş', no: 'Yöq',
     finalT: 'Natijalar e\'lon qilindi!', winCls: 'Ğolib sinf', winners: 'Eng yaxşi öquvçilar',
+    tbT: 'Qöşimça savol', tbP: 'Natijalar teng çiqdi. Kim birinçi bölib tögri javob bersa, öşa yuqorida turadi.', tbSoon: 'Savol oçilişiga:', tbSend: 'Javobni yuboriş', tbSent: 'Javobing qabul qilindi! Natijani kut.', tbOver: 'Qöşimça savol vaqti tugadi. Natijani kut.',
     lvT: 'Jonli final', lvYou: 'Tabriklaymiz, sen sinfingdan finalga çiqding!', lvWhen: (d) => `Final ${d} da boşlanadi. Unga maktabda, sinf rahbaring körsatgan xonada qatnaşasan.`, lvStarts: 'Boşlanişiga:', lvLeft: 'Finalgaça qolgan vaqt:', lvRule: (n, m) => `${n} ta savol, ${m} daqiqa. Barça javoblarni yozib, bir marta yuborasan.`, lvSend: 'Final javoblarini yuboriş', lvSent: 'Final javoblaring qabul qilindi! Natijalar tez orada e\'lon qilinadi.', lvOver: 'Final yakunlandi.', lvRes: 'Jonli final natijalari', lvOf: (c, n) => `${c} / ${n}`,
     err: {
       name: 'Ismingni röyxatdan tanla.', badname: 'Ismda nomaqbul söz bor.', badwish: 'Tilagingda nomaqbul söz bor. Iltimos, boşqaça yoz.',
@@ -82,6 +83,7 @@ const T = {
     codeT: 'Код входа', codeNote: 'Введи этот код, чтобы войти с другого телефона. Никому его не давай.', histT: 'Дни',
     myWish: 'Твоё пожелание', wishHidden: 'Скрыто администратором', logout: 'Выйти на этом телефоне', logoutQ: 'Ты помнишь PIN-код? После выхода войти можно только с PIN-кодом.', yes: 'Да, выйти', no: 'Нет',
     finalT: 'Итоги объявлены!', winCls: 'Класс-победитель', winners: 'Лучшие ученики',
+    tbT: 'Дополнительный вопрос', tbP: 'Результаты равны. Выше будет тот, кто первым ответит правильно.', tbSoon: 'Вопрос откроется через:', tbSend: 'Отправить ответ', tbSent: 'Ответ принят! Жди результатов.', tbOver: 'Время дополнительного вопроса вышло. Жди результатов.',
     lvT: 'Живой финал', lvYou: 'Поздравляем, ты вышел(ла) в финал от своего класса!', lvWhen: (d) => `Финал начнётся ${d}. Он проходит в школе, в кабинете, который укажет классный руководитель.`, lvStarts: 'До начала:', lvLeft: 'До конца финала:', lvRule: (n, m) => `${n} вопросов, ${m} минут. Заполни все ответы и отправь один раз.`, lvSend: 'Отправить ответы финала', lvSent: 'Ответы финала приняты! Итоги скоро объявят.', lvOver: 'Финал завершён.', lvRes: 'Итоги живого финала', lvOf: (c, n) => `${c} / ${n}`,
     err: {
       name: 'Выбери своё имя из списка.', badname: 'В имени недопустимое слово.', badwish: 'В пожелании недопустимое слово. Напиши, пожалуйста, иначе.',
@@ -510,7 +512,15 @@ function liveHtml() {
   const fmt = (ms) => { const d = new Date(ms + 5 * 3600000); return `${d.getUTCDate()}-${L === 'ru' ? 'декабря' : 'dekabr'} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
   const now = Date.now() + skew;
   let body;
-  if (LV.submitted) body = `<div class="ok">${esc(x.lvSent)}</div>`;
+  const tb = LV.published ? null : LV.tie;
+  if (tb) {
+    const cd = (to) => `<b class="count" style="font-size:24px;color:var(--gold)" data-cd="${to}">${countdown(to)}</b>`;
+    body = `<h3 style="margin-top:4px">${esc(x.tbT)}</h3><p class="small">${esc(x.tbP)}</p>`;
+    if (tb.submitted) body += `<div class="ok">${esc(x.tbSent)}</div>`;
+    else if (tb.q) body += `<p class="center" style="margin:0 0 10px">${esc(x.left)} ${cd(tb.end)}</p><form id="tbF" novalidate style="display:flex;flex-direction:column;gap:12px"><div class="qcard" style="margin:0"><p class="qtext" style="font-size:17px">${esc(tb.q)}</p><input class="in" id="tbI" maxlength="60" autocomplete="off" style="margin-top:10px;color:var(--fg)"></div><div id="terr" class="err" hidden></div><button class="cta" type="submit">${esc(x.tbSend)}</button></form>`;
+    else if (now < tb.at) body += `<p class="center" style="margin:0">${esc(x.tbSoon)} ${cd(tb.at)}</p>`;
+    else body += `<p style="margin:0">${esc(x.tbOver)}</p>`;
+  } else if (LV.submitted) body = `<div class="ok">${esc(x.lvSent)}</div>`;
   else if (now < LV.at) body = `<p style="margin:0">${esc(x.lvWhen(fmt(LV.at)))}</p><p class="small" style="margin-top:8px">${esc(x.lvStarts)} <b class="count" style="font-size:18px" data-cd="${LV.at}">${countdown(LV.at)}</b></p>`;
   else if (now >= LV.end || !LV.qs) body = `<p style="margin:0">${esc(x.lvOver)}</p>`;
   else body = `<p class="center" style="margin:0">${esc(x.lvLeft)} <b class="count" style="font-size:24px;color:var(--gold)" data-cd="${LV.end}">${countdown(LV.end)}</b></p>
@@ -584,6 +594,15 @@ function bindJumboq() {
     const answers = [...lf.querySelectorAll('[data-lq]')].map((i) => i.value.trim());
     try { await api('liveSubmit', { id: me.id, tok: me.tok, answers }); await loadPuzzle(); render(); }
     catch (err) { const er = $('#lerr'); er.textContent = errText(err); er.hidden = false; btn.disabled = false; }
+  });
+  const tf = $('#tbF');
+  if (tf) tf.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const er = $('#terr'), v = $('#tbI').value.trim(); er.hidden = true;
+    if (!v) { er.textContent = t().err.empty; er.hidden = false; return; }
+    const btn = tf.querySelector('.cta'); btn.disabled = true;
+    try { await api('tieSubmit', { id: me.id, tok: me.tok, answer: v }); await loadPuzzle(); render(); }
+    catch (err) { er.textContent = errText(err); er.hidden = false; btn.disabled = false; }
   });
   const ob = $('#openQ');
   const pl = $('#pledge'); if (pl && ob) pl.addEventListener('change', () => { ob.disabled = !pl.checked; });
@@ -752,7 +771,27 @@ setInterval(async () => {
   const g = document.querySelector('#orn');
   if (g && (dropSet.size || S.orn.length !== n0)) g.innerHTML = ornamentsSvg().parts;
 }, 40000);
-async function refresh() { try { await loadState(); await loadPuzzle(); render(); } catch { /* keyin */ } }
+// Qayta chizilganda yozib turilgan javoblar yo'qolmasin
+const DRAFTS = '[data-lq], #tbI, #an';
+const dKey = (i) => i.id || 'lq' + i.dataset.lq;
+function renderKeep() {
+  const old = {}, act = document.activeElement && document.activeElement.matches(DRAFTS) ? dKey(document.activeElement) : null;
+  document.querySelectorAll(DRAFTS).forEach((i) => { old[dKey(i)] = i.value; });
+  render();
+  document.querySelectorAll(DRAFTS).forEach((i) => { if (old[dKey(i)]) i.value = old[dKey(i)]; if (dKey(i) === act) i.focus(); });
+}
+async function refresh() { try { await loadState(); await loadPuzzle(); renderKeep(); } catch { /* keyin */ } }
+// Jonli final boshlangach finalçi sahifasi qo'shimcha savol va natijani o'zi tekshirib turadi
+const lvSig = (v) => JSON.stringify([v.submitted, v.published, v.tie && [v.tie.at, v.tie.submitted, !!v.tie.q], v.now >= v.end]);
+let lvBusy = false;
+setInterval(async () => {
+  if (lvBusy || document.hidden || view !== 'jumboq' || !me || !LV || !LV.finalist || LV.published) return;
+  const now = Date.now() + skew;
+  if (now < LV.at || now > LV.end + 2 * 3600000) return;
+  lvBusy = true;
+  try { const v = await api('live', null, { id: me.id, tok: me.tok }); if (lvSig(v) !== lvSig(LV)) { LV = v; if (v.published) await refresh(); else renderKeep(); } }
+  catch { /* keyin */ } finally { lvBusy = false; }
+}, 4000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 
 (async () => {
