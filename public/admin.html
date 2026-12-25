@@ -66,7 +66,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const CLASSES = ['7-A', '7-B', '8-A', '8-B', '9-A', '9-B', '10-A', '10-B', '11-A', '11-B'];
 let pass = sessionStorage.getItem('arca-admin') || '';
 let D = null, tab = 'umumiy', fCls = '', fQ = '', pzDay = 1;
-const ERR = { roster: "Röyxat böş bölmasligi kerak.", pass: "Parol notögri.", locked: "Juda köp notögri urinish. 15 daqiqadan keyin qayta urinib köring.", nopass: "Serverda ADMIN_PASSWORD sozlanmagan.", nodb: "Ma'lumotlar bazasi (Upstash) ulanmagan. Yöriqnomadagi 3-qadamni bajaring.", logo: "Rasm juda katta yoki formati notögri.", pz: "Savol (ikkala tilda) va kamida bitta javob kerak.", confirm: "Tasdiqlaş uçun TOZALASH deb yozing.", liveopen: "Final hali tugamagan: vaqt tugaşini yoki barça finalçi yuborişini kuting.", tieopen: "Oldingi qöşimça savol hali tugamagan.", notie: "1–3-örinlarda tenglik yöq." };
+const ERR = { roster: "Röyxat böş bölmasligi kerak.", pass: "Parol notögri.", locked: "Juda köp notögri urinish. 15 daqiqadan keyin qayta urinib köring.", nopass: "Serverda ADMIN_PASSWORD sozlanmagan.", nodb: "Ma'lumotlar bazasi (Upstash) ulanmagan. Yöriqnomadagi 3-qadamni bajaring.", logo: "Rasm juda katta yoki formati notögri.", pz: "Savol (ikkala tilda) va kamida bitta javob kerak.", confirm: "Tasdiqlaş uçun TOZALASH deb yozing.", liveopen: "Final hali tugamagan: barça finalçi yuborişini yoki vaqti tugaşini kuting.", tieopen: "Oldingi qöşimça savol hali tugamagan.", notie: "1–3-örinlarda tenglik yöq." };
 
 function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(t._t); t._t = setTimeout(() => (t.hidden = true), 2600); }
 async function call(action, extra = {}) {
@@ -293,15 +293,16 @@ function tFinal() {
   $('#m').innerHTML = `<div class="card"><h2>Jonli final</h2>
     <p class="muted">Har sinfdan ball böyiça eng yaxşi 1 öquvçi finalga çiqadi (hisobga natijasi e'lon qilingan kunlar olinadi). Ball teng bölsa, finalçini siz yoki sinf rahbari tanlaydi. Final kuni ertalab röyxatni tekşirib, kerak bölsa qölda belgilab qöying.</p>
     <div class="two"><div><label for="la">Boşlaniş vaqti (Toşkent)</label><input type="datetime-local" id="la" value="${loc(lv.at)}"></div>
-    <div><label for="ld">Davomiyligi (daqiqa)</label><input type="number" id="ld" min="1" max="60" value="${lv.dur}"></div></div>
+    <div><label for="ld">Davomiyligi (daqiqa)</label><input type="number" id="ld" min="1" max="60" value="${lv.dur}"></div><div><label for="llt">Keçikkanlar neça daqiqagaça boşlaşi mumkin</label><input type="number" id="llt" min="1" max="120" value="${lv.late}"></div></div>
+    <p class="muted">Har finalçi özi «Boşlaş»ni bosadi va uning vaqti öşa paytdan hisoblanadi.</p>
     <div class="row" style="margin-top:10px"><button class="b" id="lsv">Saqlaş</button><button class="b ${lv.published ? 'ghost' : 'gold'}" id="lpub">${lv.published ? 'Natijalarni saytdan oliş' : 'Natijalarni saytda e\'lon qiliş'}</button></div></div>
   <div class="card"><h2>Finalçilar</h2><div class="scroll"><table><thead><tr><th>Sinf</th><th>Finalçi</th><th>Holat</th></tr></thead><tbody>
     ${byCls.map((x) => `<tr><td><b>${x.k}</b></td><td><select data-fc="${x.k}"><option value="">— avtomatik —</option>${x.list.map((u) => `<option value="${esc(u.id)}" ${x.pick === u.id ? 'selected' : ''}>${esc(u.full)} · ${u.pts} ball · ${u.solved} ta</option>`).join('')}</select></td>
       <td>${x.manual ? '<span class="pill">qölda tanlangan</span>' : x.pick ? '<span class="pill ok">avtomatik</span>' : (x.tied.length > 1 ? `<span class="pill warn">teng: ${x.tied.length} kişi — tanlang</span>` : '<span class="pill no">hali yöq</span>')}</td></tr>`).join('')}
   </tbody></table></div></div>
-  <div class="card"><h2>Natijalar</h2><div class="scroll"><table><thead><tr><th>Örin</th><th>Finalçi</th><th>Sinf</th><th>Tögri</th><th>Yuborgan vaqti (soniya)</th>${(lv.ties || []).map((_, i) => `<th>Qöşimça ${i + 1}</th>`).join('')}</tr></thead><tbody>
-    ${R.rows.map((r, i) => `<tr><td class="n">${i + 1}</td><td>${esc(r.full)}</td><td>${esc(r.c)}</td><td class="n">${r.done ? r.correct + ' / ' + lv.qs.length : '—'}</td><td class="n">${r.done ? r.sec : 'yubormagan'}</td>${r.tb.map((b) => `<td>${!b.in ? '—' : b.v == null ? 'javob yöq' : `${b.ok ? '✓' : '✕'} ${esc(b.v)} · ${(b.ms / 1000).toFixed(1)} s`}</td>`).join('')}</tr>`).join('') || '<tr><td colspan="5" class="muted">Finalçilar hali aniqlanmagan</td></tr>'}
-  </tbody></table></div><p class="muted">Tenglikda avval qöşimça savol natijasi, u bölmasa — tezroq yuborgani hisobga olinadi.</p></div>
+  <div class="card"><h2>Natijalar</h2><div class="scroll"><table><thead><tr><th>Örin</th><th>Finalçi</th><th>Sinf</th><th>Tögri</th><th>Sarflagan vaqti (soniya)</th>${(lv.ties || []).map((_, i) => `<th>Qöşimça ${i + 1}</th>`).join('')}</tr></thead><tbody>
+    ${R.rows.map((r, i) => `<tr><td class="n">${i + 1}</td><td>${esc(r.full)}</td><td>${esc(r.c)}</td><td class="n">${r.done ? r.correct + ' / ' + lv.qs.length : '—'}</td><td class="n">${r.done ? r.sec : r.start ? (r.over ? 'vaqti tugagan, yubormagan' : 'yozmoqda…') : 'boşlamagan'}</td>${r.tb.map((b) => `<td>${!b.in ? '—' : b.v == null ? 'javob yöq' : `${b.ok ? '✓' : '✕'} ${esc(b.v)} · ${(b.ms / 1000).toFixed(1)} s`}</td>`).join('')}</tr>`).join('') || '<tr><td colspan="5" class="muted">Finalçilar hali aniqlanmagan</td></tr>'}
+  </tbody></table></div><p class="muted">Tenglikda avval qöşimça savol natijasi, u bölmasa — kam vaqt sarflagani hisobga olinadi.</p></div>
   <div class="card"><h2>Teng ball — qöşimça savol</h2>
     ${R.tied.length ? `<p><b>Teng:</b> ${R.tied.map((g) => g.map((id) => { const r = R.rows.find((z) => z.id === id); return `${esc(r.full)} (${esc(r.c)})`; }).join(' = ')).join('; ')}</p>` : '<p class="muted">Hozirça 1–3-örinlarda tenglik yöq.</p>'}
     <p class="muted">Final tugagaç, tenglik bölsa, savolni yozib «Boşlaş»ni bosing. Savol faqat teng qolgan öquvçilarga 15 soniyadan keyin bir vaqtda oçiladi. Birinçi tögri topgan yuqorida turadi. Heç kim topmasa, yana savol bering. Yangi javoblarni köriş uçun yuqoridagi «Yangilaş»ni bosing.</p>
@@ -313,7 +314,7 @@ function tFinal() {
       <div><label>Savol (uz)</label><textarea rows="2" data-f="quz">${esc(q.q.uz)}</textarea></div><div><label>Savol (ru)</label><textarea rows="2" data-f="qru">${esc(q.q.ru)}</textarea></div>
       <div><label>Qabul qilinadigan javoblar</label><input type="text" data-f="a" value="${esc(q.a.join(', '))}"></div><div><label>Tögri javob (körsatiş uçun, uz / ru)</label><input type="text" data-f="s" value="${esc(q.show.uz + ' / ' + q.show.ru)}"></div></div></div>`).join('')}
     <div class="row" style="margin-top:10px"><button class="b" id="lqs">Savollarni saqlaş</button></div></div>`;
-  $('#lsv').onclick = () => { const v = $('#la').value; const at = v ? Date.parse(v + ':00Z') - 5 * 3600000 : 0; act('setLive', { live: { at, dur: $('#ld').value } }, 'Saqlandi'); };
+  $('#lsv').onclick = () => { const v = $('#la').value; const at = v ? Date.parse(v + ':00Z') - 5 * 3600000 : 0; act('setLive', { live: { at, dur: $('#ld').value, late: $('#llt').value } }, 'Saqlandi'); };
   // Yozilgan savol sahifa yangilanganda yo'qolmaydi
   ['tqu', 'tqr', 'tqa', 'tqs'].forEach((k) => { const el = $('#' + k); if (tieDraft[k]) el.value = tieDraft[k]; el.oninput = () => { tieDraft[k] = el.value; }; });
   $('#tgo').onclick = async () => {
